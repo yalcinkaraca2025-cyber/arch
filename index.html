@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ArchiveVideo Lite HD — Hızlı, Donmasız &amp; HD Internet Archive Video Merkezi</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Inter Font (Yalnızca gerekli ağırlıklar - hızlı yükleme) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Tema renk değişkenleri (Açık / Koyu / Yüksek Kontrast) */
+        :root {
+            --bg-app: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --font-scale: 1;
+        }
+
+        html[data-theme="dark"] {
+            --bg-app: #090d16;
+            --bg-surface: #111827;
+            --bg-surface-alt: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #243044;
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+        }
+
+        html[data-theme="contrast"] {
+            --bg-app: #000000;
+            --bg-surface: #050505;
+            --bg-surface-alt: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #fef08a;
+            --text-muted: #e2e8f0;
+            --border-color: #facc15;
+            --accent: #facc15;
+            --accent-hover: #fde047;
+        }
+
+        html {
+            font-size: calc(16px * var(--font-scale));
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            max-width: 100vw;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-surface {
+            background-color: var(--bg-surface);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .app-surface-alt {
+            background-color: var(--bg-surface-alt);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .app-input {
+            background-color: var(--bg-surface-alt);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .app-input:focus {
+            background-color: var(--bg-surface);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+            border-color: var(--accent);
+        }
+
+        .app-text-secondary { color: var(--text-secondary); }
+        .app-text-muted { color: var(--text-muted); }
+        .app-border { border-color: var(--border-color); }
+
+        html[data-theme="contrast"] .btn-accent {
+            background-color: #facc15 !important;
+            color: #000000 !important;
+            border: 2px solid #ffffff !important;
+        }
+
+        /* Dokunmatik başparmak ergonomisi (mobil >= 44px-48px) */
+        .touch-target {
+            min-height: 44px;
+            touch-action: manipulation;
+        }
+
+        @media (min-width: 768px) {
+            .touch-target-compact {
+                min-height: 36px;
+            }
+        }
+
+        /* Mobil alt bar güvenli alan boşluğu */
+        .safe-bottom-space {
+            padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        @media (min-width: 768px) {
+            .safe-bottom-space {
+                padding-bottom: 2.5rem;
+            }
+        }
+
+        .mobile-dock-safe {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0.5rem));
+        }
+
+        /* Hafif GPU dostu yükleme iskeleti */
+        @keyframes pulseFade {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 0.9; }
+        }
+        .lite-skeleton {
+            background-color: rgba(148, 163, 184, 0.22);
+            animation: pulseFade 1.2s ease-in-out infinite;
+        }
+
+        /* Hafif toast animasyonu */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-in { animation: toastIn 0.18s ease-out forwards; }
+
+        /* Tam ekran modal oynatıcı fallback */
+        .modal-fullscreen-mode {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            z-index: 100 !important;
+        }
+
+        /* HTML5 Video Altyazı Stili */
+        video::cue {
+            background-color: rgba(2, 6, 23, 0.85);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        /* İnce scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+        /* Koyu ve Yüksek Kontrast temalarda renkli etiket/buton okunabilirliği */
+        html[data-theme="dark"] .text-rose-700 { color: #fda4af; }
+        html[data-theme="dark"] .text-amber-800,
+        html[data-theme="dark"] .text-amber-700 { color: #fcd34d; }
+        html[data-theme="dark"] .text-emerald-700,
+        html[data-theme="dark"] .text-emerald-600 { color: #6ee7b7; }
+        html[data-theme="dark"] .text-indigo-700 { color: #a5b4fc; }
+        html[data-theme="dark"] .text-blue-600 { color: #93c5fd; }
+
+        html[data-theme="contrast"] .text-rose-700 { color: #fda4af; }
+        html[data-theme="contrast"] .text-amber-800,
+        html[data-theme="contrast"] .text-amber-700 { color: #fde047; }
+        html[data-theme="contrast"] .text-emerald-700,
+        html[data-theme="contrast"] .text-emerald-600 { color: #86efac; }
+        html[data-theme="contrast"] .text-indigo-700 { color: #c7d2fe; }
+        html[data-theme="contrast"] .text-blue-600 { color: #fde047; }
+
+        /* Ses seviyesi kaydırıcısı */
+        #unmute-volume-range {
+            accent-color: #059669;
+        }
+
+        /* Tek satırda tek büyük thumbnail sinematik kart görünümü */
+        .video-row-card {
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .video-row-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.18);
+        }
+        html[data-theme="dark"] .video-row-card:hover {
+            box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.55);
+        }
+        html[data-theme="contrast"] .video-row-card:hover {
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .video-row-card,
+            .video-row-card img,
+            .video-row-card .play-orb {
+                transition: none !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col safe-bottom-space">
+
+    <!-- Bildirim (Toast) Kutusu -->
+    <div id="toast-container" class="fixed bottom-24 md:bottom-5 right-3 sm:right-5 z-[140] flex flex-col gap-2 max-w-sm w-[calc(100%-1.5rem)] sm:w-full pointer-events-none"></div>
+
+    <!-- Gizli JSON İçe Aktarma Inputu -->
+    <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportJsonFile(event)">
+
+    <!-- =====================================================================
+         ÜST GEZİNME ÇUBUĞU (KOMPAKT & HAFİF)
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 app-surface border-b app-border shadow-sm backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 sm:h-16 sm:py-0">
+                <!-- Logo ve Başlık -->
+                <button type="button" onclick="switchTab('search')" class="flex items-center gap-2.5 text-left group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 via-blue-700 to-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M17 8h4M3 16h4M17 16h4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-sm sm:text-base font-extrabold tracking-tight leading-none">ArchiveVideo</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold tracking-wide btn-accent">LITE HD</span>
+                        </div>
+                        <p class="text-[11px] app-text-muted mt-0.5 hidden sm:block">Hızlı, Donmasız &amp; 10 Videoluk HD Arşiv Arama</p>
+                    </div>
+                </button>
+
+                <!-- Sağ Araçlar -->
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <!-- Mutlak Sessiz Mod Anahtarı (İlk açılışta varsayılan: AÇIK) -->
+                    <button type="button" onclick="toggleAbsoluteMute()" id="header-mute-btn" class="touch-target touch-target-compact px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm" title="Mutlak Sessiz Mod açık (%0 kilitli). Sesi açmak için tıklayıp onaylayın.">
+                        <span id="header-mute-icon" class="shrink-0 flex items-center">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>
+                            </svg>
+                        </span>
+                        <span id="header-mute-label" class="hidden sm:inline">Sessiz: AÇIK</span>
+                    </button>
+
+                    <!-- Tema & Yazı Boyutu -->
+                    <div class="flex items-center gap-0.5 p-1 rounded-xl app-surface-alt border app-border" aria-label="Tema ve Yazı Boyutu">
+                        <button type="button" onclick="setAppTheme('light')" id="theme-btn-light" class="p-1.5 rounded-lg transition" title="Açık Tema">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                        </button>
+                        <button type="button" onclick="setAppTheme('dark')" id="theme-btn-dark" class="p-1.5 rounded-lg transition" title="Koyu Tema">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        </button>
+                        <button type="button" onclick="setAppTheme('contrast')" id="theme-btn-contrast" class="p-1.5 rounded-lg transition" title="Yüksek Kontrast">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+                        </button>
+                        <span class="w-px h-4 bg-slate-400/40 mx-0.5 hidden sm:block"></span>
+                        <button type="button" onclick="setFontScale(0.92)" id="font-btn-sm" class="hidden sm:inline-flex px-1.5 py-1 rounded-lg text-[11px] font-bold transition" title="Küçük Yazı">A-</button>
+                        <button type="button" onclick="setFontScale(1)" id="font-btn-md" class="hidden sm:inline-flex px-1.5 py-1 rounded-lg text-[11px] font-bold transition" title="Normal Yazı">A</button>
+                        <button type="button" onclick="setFontScale(1.1)" id="font-btn-lg" class="hidden sm:inline-flex px-1.5 py-1 rounded-lg text-[11px] font-bold transition" title="Büyük Yazı">A+</button>
+                    </div>
+
+                    <!-- Masaüstü Sekmeler -->
+                    <nav class="hidden md:flex items-center gap-1.5 ml-1" aria-label="Ana Menü">
+                        <button type="button" onclick="switchTab('search')" id="tab-btn-search" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition btn-accent">
+                            Video Ara
+                        </button>
+                        <button type="button" onclick="switchTab('saved')" id="tab-btn-saved" class="px-3.5 py-2 rounded-xl text-xs font-bold app-surface-alt border app-border hover:opacity-85 transition flex items-center gap-1.5">
+                            <span>Listem</span>
+                            <span id="saved-count-badge" class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">0</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         SEKME 1: VİDEO ARAMA VE 10 VİDEOLUK SAYFALI SONUÇLAR (SLAYTSIZ)
+    ====================================================================== -->
+    <main id="view-search" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+        <!-- Kompakt Arama Paneli -->
+        <section class="app-surface rounded-2xl border app-border p-4 sm:p-5 shadow-sm space-y-3.5">
+            <!-- Ana Arama Formu -->
+            <form onsubmit="event.preventDefault(); searchVideos(1);" class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                <div class="md:col-span-8 lg:col-span-9 relative flex items-center">
+                    <svg class="w-4 h-4 app-text-muted absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input type="text" id="search-input" oninput="syncClearBtn()" placeholder="Film, belgesel, tarih, bilim, sanat veya yönetmen ara... (/ ile odaklan)" class="filter-lock w-full touch-target touch-target-compact pl-10 pr-10 py-2.5 rounded-xl border app-input text-sm font-medium disabled:opacity-45 disabled:cursor-not-allowed">
+                    <button type="button" id="btn-clear-search" onclick="clearSearchInput()" class="hidden filter-lock absolute right-2.5 p-1.5 rounded-lg app-text-muted hover:text-red-500 transition" title="Temizle" aria-label="Aramayı Temizle">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="md:col-span-4 lg:col-span-3 flex gap-2">
+                    <button type="submit" id="btn-search-submit" class="filter-lock touch-target touch-target-compact flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-1.5 btn-accent disabled:opacity-45 disabled:pointer-events-none">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <span>Ara</span>
+                    </button>
+                    <button type="button" onclick="toggleFiltersDrawer()" id="btn-filters-toggle" class="touch-target touch-target-compact px-3 py-2.5 rounded-xl border app-border app-surface-alt hover:opacity-85 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0" title="Gelişmiş Filtreleri Göster/Gizle">
+                        <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="7" x2="17" y1="12" y2="12"/><line x1="10" x2="14" y1="18" y2="18"/></svg>
+                        <span>Filtre</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Hızlı Seçenekler ve Konular -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="toggleLastAddedMode()" id="btn-last-added" class="px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-600 hover:text-white text-amber-800 text-xs font-bold transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Son Eklenenler</span>
+                </button>
+
+                <button type="button" onclick="searchRandomTopic()" class="filter-lock px-3 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 hover:bg-indigo-600 hover:text-white text-indigo-700 text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+                    <span>Rastgele Keşfet</span>
+                </button>
+
+                <label class="filter-lock inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 text-xs font-bold cursor-pointer select-none" title="Doğrudan HD/MP4 oynatılabilir kayıtları öne çıkarır">
+                    <input type="checkbox" id="filter-hd-ready" checked onchange="searchVideos(1)" class="filter-lock rounded text-emerald-600 focus:ring-emerald-500">
+                    <span>HD/MP4 Hazır</span>
+                </label>
+
+                <span class="hidden sm:inline-block w-px h-4 bg-slate-300/60 mx-0.5"></span>
+
+                <button type="button" onclick="quickSearch('Documentary')" class="filter-lock px-2.5 py-1.5 rounded-xl app-surface-alt border app-border hover:border-blue-500 text-xs font-medium transition disabled:opacity-40">Belgesel</button>
+                <button type="button" onclick="quickSearch('Classic Film')" class="filter-lock px-2.5 py-1.5 rounded-xl app-surface-alt border app-border hover:border-blue-500 text-xs font-medium transition disabled:opacity-40">Klasik Sinema</button>
+                <button type="button" onclick="quickSearch('NASA Space')" class="filter-lock px-2.5 py-1.5 rounded-xl app-surface-alt border app-border hover:border-blue-500 text-xs font-medium transition disabled:opacity-40">Uzay &amp; NASA</button>
+                <button type="button" onclick="quickSearch('History Archive')" class="filter-lock px-2.5 py-1.5 rounded-xl app-surface-alt border app-border hover:border-blue-500 text-xs font-medium transition disabled:opacity-40">Tarih</button>
+                <button type="button" onclick="quickSearch('Science')" class="filter-lock px-2.5 py-1.5 rounded-xl app-surface-alt border app-border hover:border-blue-500 text-xs font-medium transition disabled:opacity-40">Bilim</button>
+                <button type="button" onclick="quickSearch('Animation')" class="filter-lock px-2.5 py-1.5 rounded-xl app-surface-alt border app-border hover:border-blue-500 text-xs font-medium transition disabled:opacity-40">Animasyon</button>
+                <button type="button" onclick="quickSearch('Jazz Concert')" class="filter-lock px-2.5 py-1.5 rounded-xl app-surface-alt border app-border hover:border-blue-500 text-xs font-medium transition disabled:opacity-40">Konser</button>
+                <button type="button" onclick="quickSearch('Turkey Istanbul')" class="filter-lock px-2.5 py-1.5 rounded-xl app-surface-alt border app-border hover:border-blue-500 text-xs font-medium transition disabled:opacity-40">Türkiye</button>
+            </div>
+
+            <!-- Last Added Bilgi Bandı (Yalnızca aktifken görünür) -->
+            <div id="last-added-banner" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span class="font-semibold" id="last-added-info-text">Son eklenen videolar yeniden eskiye sıralanıyor.</span>
+                </div>
+                <button type="button" onclick="toggleLastAddedMode()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold transition">Filtreleri Aç</button>
+            </div>
+
+            <!-- Açılır/Kapanır Gelişmiş Filtre Çekmecesi -->
+            <div id="filters-drawer" class="hidden pt-3 border-t app-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+                <div class="lg:col-span-3">
+                    <label for="filter-scope" class="block text-[10px] font-bold uppercase tracking-wider app-text-muted mb-1">Arama Kapsamı</label>
+                    <select id="filter-scope" class="filter-lock w-full px-3 py-2 rounded-xl border app-input text-xs font-medium disabled:opacity-45">
+                        <option value="all">Tüm Alanlar</option>
+                        <option value="title">Sadece Başlık</option>
+                        <option value="creator">Yapımcı / Yönetmen</option>
+                        <option value="subject">Konu / Tür</option>
+                        <option value="collection">Koleksiyon</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <label for="filter-lang" class="block text-[10px] font-bold uppercase tracking-wider app-text-muted mb-1">Dil</label>
+                    <select id="filter-lang" onchange="searchVideos(1)" class="filter-lock w-full px-3 py-2 rounded-xl border app-input text-xs font-medium disabled:opacity-45">
+                        <option value="">Tümü</option>
+                        <option value="tur">Türkçe</option>
+                        <option value="eng">İngilizce</option>
+                        <option value="ger">Almanca</option>
+                        <option value="fre">Fransızca</option>
+                        <option value="ara">Arapça</option>
+                        <option value="rus">Rusça</option>
+                        <option value="ita">İtalyanca</option>
+                        <option value="jpn">Japonca</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider app-text-muted mb-1">Yıl Aralığı (1800–2100)</label>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" id="filter-year-start" min="1800" max="2100" placeholder="1800" class="filter-lock w-full px-2.5 py-2 rounded-xl border app-input text-xs font-medium disabled:opacity-45">
+                        <span class="app-text-muted font-bold">-</span>
+                        <input type="number" id="filter-year-end" min="1800" max="2100" placeholder="2100" class="filter-lock w-full px-2.5 py-2 rounded-xl border app-input text-xs font-medium disabled:opacity-45">
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <label for="filter-sort" class="block text-[10px] font-bold uppercase tracking-wider app-text-muted mb-1">Sıralama</label>
+                    <select id="filter-sort" onchange="searchVideos(1)" class="filter-lock w-full px-3 py-2 rounded-xl border app-input text-xs font-medium disabled:opacity-45">
+                        <option value="downloads desc">En Çok İzlenen</option>
+                        <option value="publicdate desc">Son Eklenenler</option>
+                        <option value="date desc">Yıl (Yeni → Eski)</option>
+                        <option value="date asc">Yıl (Eski → Yeni)</option>
+                        <option value="avg_rating desc">En Yüksek Puan</option>
+                        <option value="">Alaka Düzeyi</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-2 flex items-end gap-1.5">
+                    <label class="filter-lock flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl border app-border app-surface-alt text-xs font-semibold cursor-pointer select-none h-[36px]">
+                        <input type="checkbox" id="filter-exact" class="filter-lock rounded text-blue-600">
+                        <span>Tam İfade</span>
+                    </label>
+                    <button type="button" onclick="resetFilters()" class="px-3 py-2 rounded-xl border app-border app-surface-alt hover:opacity-80 text-xs font-bold h-[36px]" title="Filtreleri Sıfırla">
+                        Sıfırla
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Durum Satırı, Görünüm Seçici ve Üst Sayfalama -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <p id="results-status" class="text-xs sm:text-sm font-semibold app-text-secondary">
+                Hazırlanıyor...
+            </p>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Görünüm Değiştirici -->
+                <div class="inline-flex rounded-xl border app-border app-surface p-1 shadow-sm" role="group" aria-label="Görünüm">
+                    <button type="button" onclick="setViewMode('grid')" id="btn-view-grid" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white btn-accent transition">
+                        Kartlar
+                    </button>
+                    <button type="button" onclick="setViewMode('list')" id="btn-view-list" class="px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary hover:opacity-80 transition">
+                        Liste
+                    </button>
+                </div>
+
+                <!-- Üst Sayfa Özeti -->
+                <div id="pagination-top" class="hidden flex items-center gap-1"></div>
+            </div>
+        </div>
+
+        <!-- Hafif İskelet Yükleyici (Tek Satır / Büyük Önizleme) -->
+        <div id="skeleton-container" class="hidden grid grid-cols-1 gap-5"></div>
+
+        <!-- Sonuçlar Alanı: Kart Görünümü (Tek Satırda Tek Büyük Thumbnail, 10 Video / Sayfa) -->
+        <div id="results-grid" class="grid grid-cols-1 gap-5"></div>
+
+        <!-- Sonuçlar Alanı: Kompakt Liste Görünümü -->
+        <div id="results-list-wrap" class="hidden app-surface rounded-2xl border app-border overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="app-surface-alt border-b app-border text-[11px] font-bold uppercase tracking-wider app-text-muted">
+                            <th class="py-3 px-3">Önizleme</th>
+                            <th class="py-3 px-3">Video Adı</th>
+                            <th class="py-3 px-3 hidden sm:table-cell">Yıl</th>
+                            <th class="py-3 px-3 hidden md:table-cell">Süre</th>
+                            <th class="py-3 px-3 hidden lg:table-cell">İzlenme</th>
+                            <th class="py-3 px-3 text-right">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-list-body" class="divide-y app-border text-xs sm:text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Alt Akıllı Sayfalama -->
+        <nav id="pagination-bottom" aria-label="Sayfalama" class="hidden flex flex-wrap items-center justify-center gap-1.5 pt-3 pb-4"></nav>
+    </main>
+
+    <!-- =====================================================================
+         SEKME 2: KİŞİSEL İZLEME LİSTEM (HAFİF & HIZLI)
+    ====================================================================== -->
+    <section id="view-saved" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+        <div class="app-surface rounded-2xl border app-border p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold">İzleme Listem</h2>
+                    <p class="text-xs app-text-muted">Kaydettiğiniz HD videolar cihazınızda yerel olarak saklanır.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="exportSavedJson()" class="px-3 py-1.5 rounded-xl border app-border app-surface-alt hover:opacity-80 text-xs font-bold transition">JSON Yedek</button>
+                    <button type="button" onclick="document.getElementById('import-json-input').click()" class="px-3 py-1.5 rounded-xl border app-border app-surface-alt hover:opacity-80 text-xs font-bold transition">JSON Yükle</button>
+                    <button type="button" onclick="openClearConfirm()" id="btn-clear-saved" class="hidden px-3 py-1.5 rounded-xl border border-red-400/40 bg-red-500/10 hover:bg-red-600 hover:text-white text-red-600 text-xs font-bold transition">Tümünü Sil</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t app-border">
+                <input type="text" id="saved-search-input" oninput="renderSavedList()" placeholder="Listemde ara (başlık, yapımcı, not)..." class="w-full md:max-w-sm px-3.5 py-2 rounded-xl border app-input text-xs sm:text-sm">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setSavedFilter('all')" data-sf="all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white btn-accent">Tümü (<span id="sc-all">0</span>)</button>
+                    <button type="button" onclick="setSavedFilter('to-watch')" data-sf="to-watch" class="px-3 py-1.5 rounded-xl text-xs font-bold app-surface-alt border app-border">İzlenecek (<span id="sc-towatch">0</span>)</button>
+                    <button type="button" onclick="setSavedFilter('watching')" data-sf="watching" class="px-3 py-1.5 rounded-xl text-xs font-bold app-surface-alt border app-border">İzleniyor (<span id="sc-watching">0</span>)</button>
+                    <button type="button" onclick="setSavedFilter('completed')" data-sf="completed" class="px-3 py-1.5 rounded-xl text-xs font-bold app-surface-alt border app-border">İzlendi (<span id="sc-completed">0</span>)</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="saved-grid" class="grid grid-cols-1 gap-5"></div>
+    </section>
+
+    <!-- =====================================================================
+         MOBİL ALT BAŞPARMAK GEZİNME ÇUBUĞU
+    ====================================================================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 app-surface border-t app-border shadow-2xl mobile-dock-safe px-2 pt-1.5" aria-label="Mobil Gezinme">
+        <div class="grid grid-cols-4 gap-1.5 max-w-lg mx-auto">
+            <button type="button" onclick="switchTab('search'); window.scrollTo({top:0,behavior:'smooth'});" id="mob-tab-search" class="touch-target rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold btn-accent">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span>Keşfet</span>
+            </button>
+            <button type="button" onclick="switchTab('search'); toggleLastAddedMode();" id="mob-tab-recent" class="touch-target rounded-xl app-surface-alt border app-border flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+                <svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>En Yeni</span>
+            </button>
+            <button type="button" onclick="toggleAbsoluteMute()" id="mob-tab-mute" class="touch-target rounded-xl bg-rose-600 text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold shadow-sm">
+                <span id="mob-mute-icon" class="flex items-center">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+                </span>
+                <span id="mob-mute-label">Sessiz ON</span>
+            </button>
+            <button type="button" onclick="switchTab('saved')" id="mob-tab-saved" class="touch-target rounded-xl app-surface-alt border app-border flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+                <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                <span>Listem (<span id="mob-saved-badge">0</span>)</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =====================================================================
+         HD VİDEO OYNATICI, DETAY & KAYNAKÇA MODALI
+    ====================================================================== -->
+    <div id="video-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-1.5 sm:p-4 overflow-y-auto" onclick="handleModalBackdropClick(event)">
+        <div id="video-modal-box" class="app-surface rounded-2xl max-w-5xl w-full shadow-2xl border app-border overflow-hidden flex flex-col max-h-[96vh] my-auto">
+            <!-- Modal Üst Çubuk -->
+            <div class="px-3 sm:px-5 py-2.5 sm:py-3 app-surface-alt border-b app-border flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0 flex-1 pr-2">
+                    <div class="flex items-center gap-2">
+                        <h3 id="modal-title" class="text-xs sm:text-sm font-extrabold truncate">Video Yükleniyor...</h3>
+                        <span id="modal-hd-badge" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">HD</span>
+                    </div>
+                    <p id="modal-id-label" class="text-[10px] sm:text-[11px] font-mono app-text-muted truncate"></p>
+                </div>
+
+                <!-- Modal Sekmeleri -->
+                <div class="inline-flex rounded-xl app-surface border app-border p-1 gap-0.5">
+                    <button type="button" onclick="switchModalTab('player')" id="mtab-player" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">HD İzle</button>
+                    <button type="button" onclick="switchModalTab('details')" id="mtab-details" class="px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary hover:opacity-80 transition">Detay &amp; İndir</button>
+                    <button type="button" onclick="switchModalTab('cite')" id="mtab-cite" class="px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary hover:opacity-80 transition">Kaynakça</button>
+                </div>
+
+                <!-- Kapat Butonu -->
+                <button type="button" onclick="closeVideoModal()" class="p-2 rounded-xl app-surface border app-border hover:bg-red-500/15 hover:text-red-500 transition shrink-0" title="Kapat (ESC)" aria-label="Kapat">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal İçeriği -->
+            <div class="flex-1 overflow-y-auto">
+                <!-- SEKME 1: HD VİDEO OYNATICI -->
+                <div id="mpanel-player" class="p-2.5 sm:p-4 space-y-3">
+                    <!-- Video Sahnesi -->
+                    <div id="player-stage" class="relative w-full aspect-video max-h-[68vh] bg-black rounded-xl overflow-hidden border app-border shadow-md flex items-center justify-center">
+                        <!-- Mutlak Sessiz Rozeti (İlk açılışta görünür, tıklanınca ses açma onayı açar) -->
+                        <button type="button" onclick="toggleAbsoluteMute()" id="stage-mute-badge" class="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-rose-600/95 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow flex items-center gap-1.5 transition" title="Sesi açmak için tıklayıp onaylayın">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            <span id="stage-mute-text">MUTLAK SESSİZ (%0)</span>
+                        </button>
+
+                        <!-- Yükleme Göstergesi -->
+                        <div id="player-buffering" class="hidden absolute inset-0 z-10 bg-black/60 flex flex-col items-center justify-center gap-2.5 text-white pointer-events-none px-4 text-center">
+                            <div class="w-8 h-8 border-2 border-white/30 border-t-emerald-400 rounded-full animate-spin"></div>
+                            <span id="player-buffering-text" class="text-xs font-semibold">En yüksek HD akış hazırlanıyor...</span>
+                            <button type="button" id="btn-buffer-fallback" onclick="setEngine('embed', true)" class="hidden pointer-events-auto px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-lg transition">
+                                Beklemeden Embed Yedek ile Aç
+                            </button>
+                        </div>
+
+                        <!-- Native HTML5 Video (Başlangıçta HTML seviyesinde muted) -->
+                        <video id="hd-video" muted controls playsinline preload="metadata" class="w-full h-full object-contain bg-black"></video>
+
+                        <!-- Archive.org Embed Fallback -->
+                        <iframe id="embed-iframe" src="about:blank" title="Internet Archive Video Oynatıcı" allow="autoplay; fullscreen; picture-in-picture" class="hidden w-full h-full border-0" allowfullscreen></iframe>
+                    </div>
+
+                    <!-- Akış Durum Bilgisi + Motor & Kalite Seçici -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 app-surface-alt border app-border rounded-xl p-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Oynatıcı Motoru -->
+                            <div class="inline-flex rounded-lg app-surface border app-border p-0.5">
+                                <button type="button" onclick="setEngine('native')" id="btn-eng-native" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition">HD Native</button>
+                                <button type="button" onclick="setEngine('embed')" id="btn-eng-embed" class="px-2.5 py-1 rounded-md text-[11px] font-bold app-text-secondary transition">Embed Yedek</button>
+                            </div>
+
+                            <!-- HD Kalite Seçici -->
+                            <select id="hd-quality-select" onchange="switchStream(this.value)" aria-label="Video Kalitesi" class="px-2.5 py-1 rounded-lg border app-input text-xs font-bold max-w-[230px]">
+                                <option value="">Akışlar taranıyor...</option>
+                            </select>
+
+                            <!-- Hız -->
+                            <select id="hd-speed-select" onchange="setPlaybackSpeed(this.value)" aria-label="Oynatma Hızı" class="px-2 py-1 rounded-lg border app-input text-xs font-bold">
+                                <option value="0.5">0.5x</option>
+                                <option value="0.75">0.75x</option>
+                                <option value="1" selected>1x</option>
+                                <option value="1.25">1.25x</option>
+                                <option value="1.5">1.5x</option>
+                                <option value="2">2x</option>
+                            </select>
+                        </div>
+
+                        <span id="stream-meta-label" class="text-[11px] font-mono text-emerald-600 font-bold truncate max-w-full">HD hazırlanıyor...</span>
+                    </div>
+
+                    <!-- HD Görüntü & Ergonomik Kontroller -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <!-- Sol: -10s / Oynat / +10s / Sessiz -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="skipSeconds(-10)" class="touch-target touch-target-compact px-3 py-1.5 rounded-xl border app-border app-surface-alt hover:opacity-80 text-xs font-bold">-10 sn</button>
+                            <button type="button" onclick="togglePlayPause()" class="touch-target touch-target-compact px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Oynat / Dur</button>
+                            <button type="button" onclick="skipSeconds(10)" class="touch-target touch-target-compact px-3 py-1.5 rounded-xl border app-border app-surface-alt hover:opacity-80 text-xs font-bold">+10 sn</button>
+                            <button type="button" onclick="toggleAbsoluteMute()" id="player-mute-btn" class="touch-target touch-target-compact px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+                                <span id="player-mute-icon" class="flex items-center">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+                                </span>
+                                <span id="player-mute-label">Sessiz: AÇIK</span>
+                            </button>
+                        </div>
+
+                        <!-- Sağ: Filtre, Sığdır, CC, PiP, Tam Ekran, Kaydet -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <select id="hd-filter-select" onchange="setPictureFilter(this.value)" aria-label="Görüntü Filtresi" class="px-2 py-1.5 rounded-xl border app-input text-xs font-semibold h-[36px]">
+                                <option value="none">Görüntü: Doğal</option>
+                                <option value="vivid">HD Canlı</option>
+                                <option value="bright">Gece Aydınlık</option>
+                                <option value="cinema">S/B Sinema</option>
+                            </select>
+
+                            <button type="button" onclick="toggleObjectFit()" id="btn-fit" class="px-2.5 py-1.5 rounded-xl border app-border app-surface-alt text-xs font-bold h-[36px]">Sığdır</button>
+                            <button type="button" onclick="toggleSubtitles()" id="btn-cc" class="hidden px-2.5 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 text-indigo-700 text-xs font-bold h-[36px]">CC</button>
+                            <button type="button" onclick="togglePip()" class="px-2.5 py-1.5 rounded-xl border app-border app-surface-alt text-xs font-bold h-[36px]" title="Küçük Pencere (PiP)">PiP</button>
+                            <button type="button" onclick="toggleFullscreen()" id="btn-fs" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold h-[36px]">Tam Ekran</button>
+                            <button type="button" id="player-save-btn" class="px-2.5 py-1.5 rounded-xl border app-border app-surface-alt text-xs font-bold h-[36px]">Listeme Ekle</button>
+                        </div>
+                    </div>
+
+                    <!-- Süreye Atla & A-B Sahne Döngüsü -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t app-border text-xs">
+                        <form onsubmit="event.preventDefault(); jumpToInputTime();" class="flex items-center gap-1.5">
+                            <span class="app-text-muted font-semibold">Süreye git:</span>
+                            <input type="text" id="jump-time-input" placeholder="02:30" class="w-20 px-2 py-1 rounded-lg border app-input text-xs font-mono text-center">
+                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold btn-accent">Git</button>
+                        </form>
+
+                        <div class="flex items-center gap-1.5">
+                            <span class="app-text-muted font-semibold hidden sm:inline">Döngü:</span>
+                            <button type="button" onclick="setLoopPoint('A')" id="btn-loop-a" class="px-2 py-1 rounded-lg border app-border app-surface-alt font-mono text-[11px] font-bold">A: --:--</button>
+                            <button type="button" onclick="setLoopPoint('B')" id="btn-loop-b" class="px-2 py-1 rounded-lg border app-border app-surface-alt font-mono text-[11px] font-bold">B: --:--</button>
+                            <button type="button" onclick="clearLoop()" id="btn-loop-clear" class="hidden px-2 py-1 rounded-lg bg-red-500/15 text-red-600 text-[11px] font-bold">Temizle</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEKME 2: DETAYLAR & İNDİRİLEBİLİR HD DOSYALAR -->
+                <div id="mpanel-details" class="hidden p-4 sm:p-6 space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                        <div class="md:col-span-5 space-y-2.5">
+                            <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-900 border app-border">
+                                <img id="detail-thumb" src="" alt="Video kapağı" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/640x360/0f172a/e2e8f0?text=HD+Video';">
+                            </div>
+                            <a id="detail-archive-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl border app-border app-surface-alt hover:opacity-85 text-xs font-bold flex items-center justify-center gap-1.5">
+                                <span>Archive.org Sayfasını Aç</span>
+                            </a>
+                        </div>
+
+                        <div class="md:col-span-7 space-y-4">
+                            <div>
+                                <h2 id="detail-title" class="text-lg sm:text-xl font-extrabold leading-snug"></h2>
+                                <p id="detail-creator" class="text-xs sm:text-sm font-semibold text-blue-600 mt-1"></p>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <div class="p-2.5 rounded-xl app-surface-alt border app-border">
+                                    <span class="block text-[10px] font-bold uppercase app-text-muted">Yayın Yılı</span>
+                                    <span id="detail-year" class="text-xs font-bold mt-0.5 block">-</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl app-surface-alt border app-border">
+                                    <span class="block text-[10px] font-bold uppercase app-text-muted">Süre</span>
+                                    <span id="detail-duration" class="text-xs font-bold mt-0.5 block">-</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl app-surface-alt border app-border">
+                                    <span class="block text-[10px] font-bold uppercase app-text-muted">Dil</span>
+                                    <span id="detail-lang" class="text-xs font-bold mt-0.5 block">-</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl app-surface-alt border app-border">
+                                    <span class="block text-[10px] font-bold uppercase app-text-muted">İzlenme</span>
+                                    <span id="detail-views" class="text-xs font-bold mt-0.5 block">-</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl app-surface-alt border app-border col-span-2">
+                                    <span class="block text-[10px] font-bold uppercase app-text-muted">Arşive Eklenme</span>
+                                    <span id="detail-added" class="text-xs font-bold mt-0.5 block">-</span>
+                                </div>
+                            </div>
+
+                            <div id="detail-desc" class="p-3 rounded-xl app-surface-alt border app-border text-xs sm:text-sm app-text-secondary leading-relaxed max-h-36 overflow-y-auto whitespace-pre-line"></div>
+                            <div id="detail-subjects" class="hidden flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t app-border space-y-2.5">
+                        <h4 class="text-sm font-extrabold">İndirilebilir Video &amp; Altyazı Dosyaları</h4>
+                        <div id="detail-files-list" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- SEKME 3: AKADEMİK KAYNAKÇA -->
+                <div id="mpanel-cite" class="hidden p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm font-extrabold">Otomatik Video Kaynakçası</h4>
+                        <div class="inline-flex rounded-xl app-surface-alt border app-border p-1 gap-0.5">
+                            <button type="button" onclick="selectCiteFmt('apa')" data-cf="apa" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">APA 7</button>
+                            <button type="button" onclick="selectCiteFmt('mla')" data-cf="mla" class="px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary">MLA 9</button>
+                            <button type="button" onclick="selectCiteFmt('bibtex')" data-cf="bibtex" class="px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary">BibTeX</button>
+                        </div>
+                    </div>
+                    <div class="relative rounded-xl bg-slate-950 text-slate-100 p-4 pr-24 border border-slate-800">
+                        <pre id="cite-text" class="font-mono text-xs whitespace-pre-wrap break-words"></pre>
+                        <button type="button" onclick="copyCite()" class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Kopyala</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Özel Onay Modalı (alert / confirm kullanılmaz) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="app-surface rounded-2xl max-w-sm w-full p-5 border app-border shadow-2xl space-y-4">
+            <h3 class="text-base font-extrabold">İzleme Listesini Temizle</h3>
+            <p class="text-xs app-text-muted">Kayıtlı tüm videolar ve notlar silinecektir. Bu işlem geri alınamaz.</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border app-border app-surface-alt text-xs font-bold">Vazgeç</button>
+                <button type="button" onclick="confirmClearSaved()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Tümünü Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ses Açma Onay Modalı (Mutlak Sessiz Mod Koruması) -->
+    <div id="unmute-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="unmute-modal-title" class="hidden fixed inset-0 z-[130] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="handleUnmuteBackdropClick(event)">
+        <div class="app-surface rounded-2xl max-w-md w-full p-5 sm:p-6 border app-border shadow-2xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-700 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h3 id="unmute-modal-title" class="text-base font-extrabold leading-snug">Sesi Açmak İstiyor musunuz?</h3>
+                    <p class="text-xs app-text-muted mt-1 leading-relaxed">
+                        Uygulama güvenlik amacıyla her açılışta <strong>Mutlak Sessiz Mod (%0)</strong> açık olarak başlar. Onaylarsanız ses kilidi kaldırılır.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kaynağa göre dinamik uyarı notu -->
+            <p id="unmute-source-note" class="hidden text-[11px] font-semibold px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800"></p>
+
+            <!-- Güvenli Başlangıç Ses Seviyesi Seçici -->
+            <div class="p-3.5 rounded-xl app-surface-alt border app-border space-y-2">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <label for="unmute-volume-range">Başlangıç Ses Seviyesi</label>
+                    <span id="unmute-volume-label" class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-[11px]">%50</span>
+                </div>
+                <input type="range" id="unmute-volume-range" min="10" max="100" step="5" value="50" oninput="updateUnmutePreviewVol(this.value)" class="w-full h-2 cursor-pointer">
+                <div class="flex justify-between text-[10px] app-text-muted font-semibold">
+                    <span>%10 (Kısık)</span>
+                    <span>%50 (Önerilen)</span>
+                    <span>%100 (Tam)</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+                <button type="button" id="btn-cancel-unmute" onclick="closeUnmuteConfirmModal()" class="touch-target touch-target-compact px-4 py-2.5 rounded-xl border app-border app-surface-alt hover:opacity-85 text-xs font-bold">
+                    Sessizde Kal
+                </button>
+                <button type="button" id="btn-confirm-unmute" onclick="confirmUnmute()" class="touch-target touch-target-compact px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+                    Evet, Sesi Aç (%50)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         ULTRA-HAFİF, DONMASIZ JAVASCRIPT MOTORU
+    ====================================================================== -->
+    <script>
+        // Sabitler
+        const ROWS_PER_PAGE = 10; // Sayfa başına tam 10 video (hızlı ve donmasız)
+        const STORAGE_SAVED_KEY = 'archivevideo_lite_saved_v1';
+        const STORAGE_THEME_KEY = 'archivevideo_lite_theme_v1';
+        const STORAGE_FONT_KEY = 'archivevideo_lite_font_v1';
+        const META_CACHE_LIMIT = 40;
+        const FALLBACK_THUMB = 'https://placehold.co/640x360/0f172a/e2e8f0?text=HD+Video';
+
+        // Sessiz / Sesli SVG İkonları
+        const ICON_MUTED_SM = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>';
+        const ICON_UNMUTED_SM = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+        const ICON_MUTED_LG = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>';
+        const ICON_UNMUTED_LG = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+
+        // Hafif rastgele keşif havuzu (parse/RAM yükü sıfır)
+        const QUICK_DISCOVERY_TOPICS = [
+            'Documentary', 'History', 'Space', 'NASA', 'Science', 'Nature', 'Cinema', 'Classic Film',
+            'Architecture', 'Astronomy', 'Aviation', 'Ocean', 'Wildlife', 'Geography', 'Expedition',
+            'Engineering', 'Technology', 'Railway', 'Music Concert', 'Jazz', 'Symphony', 'Art',
+            'Culture', 'Animation', 'Newsreel', 'Vintage', 'Biography', 'Philosophy', 'Literature',
+            'Turkey', 'Istanbul', 'Anatolia', 'Belgesel', 'Tarih', 'Bilim', 'Sanat', 'Sinema', 'Müzik'
+        ];
+
+        const LANGUAGE_MAP = {
+            tur: 'Türkçe', eng: 'İngilizce', ota: 'Osmanlıca', ara: 'Arapça',
+            ger: 'Almanca', deu: 'Almanca', fre: 'Fransızca', fra: 'Fransızca',
+            rus: 'Rusça', per: 'Farsça', spa: 'İspanyolca', ita: 'İtalyanca', jpn: 'Japonca'
+        };
+
+        // Uygulama durumu
+        const state = {
+            theme: 'light',
+            fontScale: 1,
+            absoluteMute: true, // İlk açılışta her zaman Mutlak Sessiz Mod AÇIK
+            currentVolume: 50,  // Ses açıldığında kullanılacak güvenli başlangıç seviyesi (%)
+            isStreamLoading: false,
+            lastAddedMode: false,
+            viewMode: 'grid', // 'grid' | 'list'
+            page: 1,
+            totalFound: 0,
+            results: [],
+            savedVideos: [],
+            savedFilter: 'all',
+            activeId: null,
+            activeDoc: null,
+            modalTab: 'player',
+            engine: 'native',
+            streams: [],
+            streamAttemptIdx: 0,
+            activeStreamUrl: '',
+            subtitleBlobUrl: '',
+            subtitlesVisible: true,
+            objectFit: 'contain',
+            loopA: null,
+            loopB: null,
+            isFullscreen: false,
+            citations: { apa: '', mla: '', bibtex: '' },
+            citeFmt: 'apa'
+        };
+
+        // Yarış durumu ve donma önleyici kontrolcüler
+        let searchAbortCtrl = null;
+        let metaAbortCtrl = null;
+        let statsAbortCtrl = null;
+        let bufferingFallbackTimer = null;
+        let isApplyingMute = false;
+        let lastUnmutePromptAt = 0;
+        let noteSaveTimer = null;
+        const metadataCache = new Map();
+
+        // -----------------------------------------------------------------
+        // 1. ZAMAN AŞIMI KORUMALI FETCH & YARDIMCILAR
+        // -----------------------------------------------------------------
+        async function fetchWithTimeout(url, externalSignal = null, timeoutMs = 12000) {
+            const localCtrl = new AbortController();
+            let didTimeout = false;
+            const timer = setTimeout(() => {
+                didTimeout = true;
+                localCtrl.abort();
+            }, timeoutMs);
+
+            const onExternalAbort = () => localCtrl.abort();
+            if (externalSignal) {
+                if (externalSignal.aborted) {
+                    clearTimeout(timer);
+                    throw new DOMException('Aborted', 'AbortError');
+                }
+                externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+            }
+
+            try {
+                const res = await fetch(url, { signal: localCtrl.signal });
+                return res;
+            } catch (err) {
+                // Zaman aşımı nedeniyle iptal edildiyse tüm tarayıcılarda tutarlı hata fırlat
+                if (didTimeout) {
+                    throw new Error('İstek zaman aşımına uğradı (sunucu yavaş yanıt verdi).');
+                }
+                throw err;
+            } finally {
+                clearTimeout(timer);
+                if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+            }
+        }
+
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(val) {
+            return String(val ?? '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/\r?\n/g, ' ');
+        }
+
+        function stripHtmlSafe(html) {
+            if (!html) return '';
+            try {
+                const doc = new DOMParser().parseFromString(String(html), 'text/html');
+                return (doc.body.textContent || '').trim();
+            } catch (_) {
+                return String(html).replace(/<[^>]+>/g, ' ').trim();
+            }
+        }
+
+        function extractYear(doc) {
+            if (!doc) return '';
+            if (doc.year) return String(doc.year).slice(0, 4);
+            if (doc.date) {
+                const m = String(doc.date).match(/\b(1[5-9]\d{2}|20\d{2}|2100)\b/);
+                return m ? m[1] : String(doc.date).slice(0, 4);
+            }
+            return '';
+        }
+
+        function formatDateTimeTr(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            if (Number.isNaN(d.getTime())) return String(dateStr).slice(0, 16).replace('T', ' ');
+            return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' }) +
+                ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatTime(sec) {
+            const total = Math.max(0, Math.floor(Number(sec) || 0));
+            const h = Math.floor(total / 3600);
+            const m = Math.floor((total % 3600) / 60);
+            const s = total % 60;
+            if (h > 0) return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function formatRuntime(rt) {
+            if (!rt) return '';
+            const raw = Array.isArray(rt) ? rt[0] : String(rt);
+            if (/^\d+(\.\d+)?$/.test(raw.trim())) return formatTime(Number(raw));
+            return raw.trim();
+        }
+
+        function formatBytes(bytes) {
+            const n = Number(bytes);
+            if (!n || Number.isNaN(n) || n <= 0) return '-';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            let v = n, i = 0;
+            while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+            return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+        }
+
+        function encodeArchivePath(name) {
+            return String(name || '').split('/').map(seg => encodeURIComponent(seg)).join('/');
+        }
+
+        function getThumbUrl(id) {
+            return `https://archive.org/services/img/${encodeURIComponent(id)}`;
+        }
+
+        function showToast(msg, type = 'info') {
+            const wrap = document.getElementById('toast-container');
+            if (!wrap) return;
+            const styles = {
+                info: 'bg-slate-900 text-white border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-red-600 text-white border-red-500'
+            };
+            const el = document.createElement('div');
+            el.className = `toast-in pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl ${styles[type] || styles.info}`;
+            el.textContent = msg;
+            wrap.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => el.remove(), 220);
+            }, 3000);
+        }
+
+        function copyText(text, okMsg = 'Panoya kopyalandı.') {
+            if (!text) return;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(okMsg, 'success');
+            } catch (_) {
+                showToast('Kopyalama başarısız oldu.', 'error');
+            }
+            ta.remove();
+        }
+
+        // -----------------------------------------------------------------
+        // 2. TEMA, YAZI ÖLÇEĞİ, SEKME & MUTLAK SESSİZ MOD
+        // -----------------------------------------------------------------
+        function setAppTheme(theme) {
+            state.theme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch (_) {}
+            ['light', 'dark', 'contrast'].forEach(t => {
+                const btn = document.getElementById(`theme-btn-${t}`);
+                if (!btn) return;
+                btn.className = t === theme
+                    ? 'p-1.5 rounded-lg bg-blue-600 text-white btn-accent transition'
+                    : 'p-1.5 rounded-lg app-text-secondary hover:opacity-80 transition';
+            });
+        }
+
+        function setFontScale(scale) {
+            state.fontScale = scale;
+            document.documentElement.style.setProperty('--font-scale', String(scale));
+            try { localStorage.setItem(STORAGE_FONT_KEY, String(scale)); } catch (_) {}
+            const map = { 0.92: 'sm', 1: 'md', 1.1: 'lg' };
+            ['sm', 'md', 'lg'].forEach(k => {
+                const btn = document.getElementById(`font-btn-${k}`);
+                if (!btn) return;
+                btn.className = map[scale] === k
+                    ? 'hidden sm:inline-flex px-1.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white btn-accent transition'
+                    : 'hidden sm:inline-flex px-1.5 py-1 rounded-lg text-[11px] font-bold app-text-secondary hover:opacity-80 transition';
+            });
+        }
+
+        function switchTab(tab) {
+            const vSearch = document.getElementById('view-search');
+            const vSaved = document.getElementById('view-saved');
+            const bSearch = document.getElementById('tab-btn-search');
+            const bSaved = document.getElementById('tab-btn-saved');
+            const mSearch = document.getElementById('mob-tab-search');
+            const mSaved = document.getElementById('mob-tab-saved');
+
+            if (tab === 'search') {
+                vSearch.classList.remove('hidden');
+                vSaved.classList.add('hidden');
+                bSearch.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition btn-accent';
+                bSaved.className = 'px-3.5 py-2 rounded-xl text-xs font-bold app-surface-alt border app-border hover:opacity-85 transition flex items-center gap-1.5';
+                mSearch.className = 'touch-target rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold btn-accent';
+                mSaved.className = 'touch-target rounded-xl app-surface-alt border app-border flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold';
+            } else {
+                vSearch.classList.add('hidden');
+                vSaved.classList.remove('hidden');
+                bSaved.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition btn-accent flex items-center gap-1.5';
+                bSearch.className = 'px-3.5 py-2 rounded-xl text-xs font-bold app-surface-alt border app-border hover:opacity-85 transition';
+                mSaved.className = 'touch-target rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold btn-accent';
+                mSearch.className = 'touch-target rounded-xl app-surface-alt border app-border flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold';
+                renderSavedList();
+            }
+        }
+
+        function toggleAbsoluteMute(forceVal = null) {
+            // Sessize alma isteği her zaman anında ve onaysız uygulanır (güvenlik önceliği)
+            if (forceVal === true || (!state.absoluteMute && forceVal !== false)) {
+                state.absoluteMute = true;
+                closeUnmuteConfirmModal();
+                applyMuteState();
+                updateMuteUI();
+
+                // Embed oynatıcı açıksa mute=1 parametresiyle yenile
+                const iframe = document.getElementById('embed-iframe');
+                if (state.activeId && state.engine === 'embed' && iframe && !iframe.classList.contains('hidden')) {
+                    iframe.src = `https://archive.org/embed/${encodeURIComponent(state.activeId)}?autoplay=1&mute=1`;
+                    document.getElementById('stream-meta-label').textContent = 'Embed Oynatıcı (Sessiz)';
+                }
+                showToast('Mutlak Sessiz Mod AÇIK (%0 ses kilitli).', 'info');
+                return;
+            }
+
+            // Sesi açma isteği: doğrudan açmak yerine onay modalını göster
+            openUnmuteConfirmModal('button');
+        }
+
+        function isUnmuteModalOpen() {
+            const modal = document.getElementById('unmute-confirm-modal');
+            return Boolean(modal && !modal.classList.contains('hidden'));
+        }
+
+        function openUnmuteConfirmModal(source = 'button') {
+            if (!state.absoluteMute) return;
+            const modal = document.getElementById('unmute-confirm-modal');
+            if (!modal) return;
+
+            const safeVol = Math.max(10, Math.min(100, state.currentVolume || 50));
+            const slider = document.getElementById('unmute-volume-range');
+            if (slider) slider.value = String(safeVol);
+            updateUnmutePreviewVol(safeVol);
+
+            const noteEl = document.getElementById('unmute-source-note');
+            if (noteEl) {
+                if (source === 'video') {
+                    noteEl.textContent = 'Oynatıcı içinden sesi açmaya çalıştınız. Ses kazasını önlemek için onayınız bekleniyor.';
+                    noteEl.classList.remove('hidden');
+                } else if (state.engine === 'embed' && state.activeId) {
+                    noteEl.textContent = 'Embed oynatıcıda ses kilidi kaldırıldığında video yeni ses ayarıyla yeniden yüklenir.';
+                    noteEl.classList.remove('hidden');
+                } else {
+                    noteEl.textContent = '';
+                    noteEl.classList.add('hidden');
+                }
+            }
+
+            modal.classList.remove('hidden');
+            // Kazara Enter basımında sesi açmamak için güvenli "Sessizde Kal" butonuna odaklan
+            setTimeout(() => {
+                document.getElementById('btn-cancel-unmute')?.focus();
+            }, 30);
+        }
+
+        function updateUnmutePreviewVol(val) {
+            const vol = Math.max(10, Math.min(100, Number(val) || 50));
+            const lbl = document.getElementById('unmute-volume-label');
+            const confirmBtn = document.getElementById('btn-confirm-unmute');
+            if (lbl) lbl.textContent = `%${vol}`;
+            if (confirmBtn) confirmBtn.textContent = `Evet, Sesi Aç (%${vol})`;
+        }
+
+        function closeUnmuteConfirmModal() {
+            const modal = document.getElementById('unmute-confirm-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+                lastUnmutePromptAt = Date.now();
+            }
+        }
+
+        function handleUnmuteBackdropClick(e) {
+            if (e.target.id === 'unmute-confirm-modal') {
+                closeUnmuteConfirmModal();
+            }
+        }
+
+        function confirmUnmute() {
+            const slider = document.getElementById('unmute-volume-range');
+            const chosenVol = Math.max(10, Math.min(100, Number(slider?.value) || 50));
+            state.currentVolume = chosenVol;
+            state.absoluteMute = false;
+            closeUnmuteConfirmModal();
+            applyMuteState();
+            updateMuteUI();
+
+            // Embed oynatıcı açıksa mute parametresini kaldırıp yenile
+            const iframe = document.getElementById('embed-iframe');
+            if (state.activeId && state.engine === 'embed' && iframe && !iframe.classList.contains('hidden')) {
+                iframe.src = `https://archive.org/embed/${encodeURIComponent(state.activeId)}?autoplay=1`;
+                document.getElementById('stream-meta-label').textContent = 'Archive.org Embed (Sesli)';
+                showToast('Ses açıldı. Embed oynatıcı yenilendi.', 'success');
+                return;
+            }
+
+            showToast(`Ses açıldı (Seviye: %${chosenVol}).`, 'success');
+        }
+
+        function forceLockVideoAudio(video) {
+            if (!video) return;
+            isApplyingMute = true;
+            video.defaultMuted = true;
+            video.muted = true;
+            video.volume = 0;
+            setTimeout(() => { isApplyingMute = false; }, 160);
+        }
+
+        function applyMuteState() {
+            const video = document.getElementById('hd-video');
+            if (!video) return;
+            if (state.absoluteMute) {
+                forceLockVideoAudio(video);
+            } else {
+                isApplyingMute = true;
+                video.defaultMuted = false;
+                video.muted = false;
+                const safeRatio = Math.max(0.1, Math.min(1, (state.currentVolume || 50) / 100));
+                video.volume = safeRatio;
+                setTimeout(() => { isApplyingMute = false; }, 160);
+            }
+        }
+
+        function updateMuteUI() {
+            const on = state.absoluteMute;
+            const volText = state.currentVolume === 0 ? 'Ses: %0' : `Ses: %${state.currentVolume}`;
+            const hBtn = document.getElementById('header-mute-btn');
+            const hIcon = document.getElementById('header-mute-icon');
+            const hLbl = document.getElementById('header-mute-label');
+            const mBtn = document.getElementById('mob-tab-mute');
+            const mIcon = document.getElementById('mob-mute-icon');
+            const mLbl = document.getElementById('mob-mute-label');
+            const pBtn = document.getElementById('player-mute-btn');
+            const pIcon = document.getElementById('player-mute-icon');
+            const pLbl = document.getElementById('player-mute-label');
+            const badge = document.getElementById('stage-mute-badge');
+            const badgeText = document.getElementById('stage-mute-text');
+
+            if (hBtn && hLbl) {
+                hLbl.textContent = on ? 'Sessiz: AÇIK' : volText;
+                hBtn.title = on
+                    ? 'Mutlak Sessiz Mod açık (%0 kilitli). Sesi açmak için tıklayıp onaylayın.'
+                    : 'Ses açık. Hemen sessize almak için tıklayın.';
+                hBtn.className = on
+                    ? 'touch-target touch-target-compact px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm'
+                    : 'touch-target touch-target-compact px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 text-xs font-bold transition flex items-center gap-1.5';
+            }
+            if (hIcon) hIcon.innerHTML = on ? ICON_MUTED_SM : ICON_UNMUTED_SM;
+
+            if (mBtn && mLbl) {
+                mLbl.textContent = on ? 'Sessiz ON' : `%${state.currentVolume}`;
+                mBtn.className = on
+                    ? 'touch-target rounded-xl bg-rose-600 text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold shadow-sm'
+                    : 'touch-target rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-700 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold';
+            }
+            if (mIcon) mIcon.innerHTML = on ? ICON_MUTED_LG : ICON_UNMUTED_LG;
+
+            if (pBtn && pLbl) {
+                pLbl.textContent = on ? 'Sessiz: AÇIK' : volText;
+                pBtn.className = on
+                    ? 'touch-target touch-target-compact px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition'
+                    : 'touch-target touch-target-compact px-3 py-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 transition';
+            }
+            if (pIcon) pIcon.innerHTML = on ? ICON_MUTED_SM : ICON_UNMUTED_SM;
+
+            if (badge) {
+                badge.classList.toggle('hidden', !on);
+                if (badgeText) {
+                    badgeText.textContent = state.engine === 'embed'
+                        ? 'MUTLAK SESSİZ (%0 • Embed)'
+                        : 'MUTLAK SESSİZ (%0)';
+                }
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // 3. FİLTRE KONTROLLERİ & ARAMA MOTORU (10 VİDEO / SAYFA, SIFIR DONMA)
+        // -----------------------------------------------------------------
+        function toggleFiltersDrawer() {
+            document.getElementById('filters-drawer').classList.toggle('hidden');
+        }
+
+        function syncClearBtn() {
+            const val = document.getElementById('search-input').value;
+            document.getElementById('btn-clear-search').classList.toggle('hidden', val.length === 0);
+        }
+
+        function clearSearchInput() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            syncClearBtn();
+            input.focus();
+        }
+
+        function quickSearch(term) {
+            if (state.lastAddedMode) {
+                state.lastAddedMode = false;
+                syncLastAddedUI();
+            }
+            document.getElementById('search-input').value = term;
+            syncClearBtn();
+            searchVideos(1);
+        }
+
+        function searchRandomTopic() {
+            const topic = QUICK_DISCOVERY_TOPICS[Math.floor(Math.random() * QUICK_DISCOVERY_TOPICS.length)];
+            quickSearch(topic);
+            showToast(`Rastgele konu: ${topic}`, 'info');
+        }
+
+        function resetFilters() {
+            state.lastAddedMode = false;
+            document.getElementById('filter-scope').value = 'all';
+            document.getElementById('filter-lang').value = '';
+            document.getElementById('filter-year-start').value = '';
+            document.getElementById('filter-year-end').value = '';
+            document.getElementById('filter-sort').value = 'downloads desc';
+            document.getElementById('filter-exact').checked = false;
+            document.getElementById('filter-hd-ready').checked = true;
+            syncLastAddedUI();
+            searchRandomTopic();
+        }
+
+        function toggleLastAddedMode() {
+            state.lastAddedMode = !state.lastAddedMode;
+            syncLastAddedUI();
+            searchVideos(1);
+            if (state.lastAddedMode) {
+                fetchTodayAddedCount();
+            }
+        }
+
+        function syncLastAddedUI() {
+            const active = state.lastAddedMode;
+            document.querySelectorAll('.filter-lock').forEach(el => { el.disabled = active; });
+            document.getElementById('last-added-banner').classList.toggle('hidden', !active);
+            const btn = document.getElementById('btn-last-added');
+            btn.className = active
+                ? 'px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5'
+                : 'px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-600 hover:text-white text-amber-800 text-xs font-bold transition flex items-center gap-1.5';
+        }
+
+        async function fetchTodayAddedCount() {
+            if (statsAbortCtrl) statsAbortCtrl.abort();
+            statsAbortCtrl = new AbortController();
+            const infoEl = document.getElementById('last-added-info-text');
+            if (!infoEl) return;
+
+            const today = new Date().toISOString().slice(0, 10);
+            const q = `mediatype:movies AND NOT access-restricted-item:true AND publicdate:[${today}T00:00:00Z TO ${today}T23:59:59Z]`;
+            try {
+                const res = await fetchWithTimeout(
+                    `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&rows=0&output=json`,
+                    statsAbortCtrl.signal,
+                    8000
+                );
+                if (!res.ok) return;
+                const data = await res.json();
+                const count = Number(data?.response?.numFound || 0);
+                if (state.lastAddedMode) {
+                    infoEl.textContent = `Bugün (${today}) eklenen: ${count.toLocaleString('tr-TR')} video • Tüm arşiv yeniden eskiye sıralanıyor.`;
+                }
+            } catch (_) {
+                // Sessizce geç; ana listeyi etkilemez
+            }
+        }
+
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            const bGrid = document.getElementById('btn-view-grid');
+            const bList = document.getElementById('btn-view-list');
+            bGrid.className = mode === 'grid'
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white btn-accent transition'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary hover:opacity-80 transition';
+            bList.className = mode === 'list'
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white btn-accent transition'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary hover:opacity-80 transition';
+            renderResults();
+        }
+
+        function showSkeleton() {
+            const sk = document.getElementById('skeleton-container');
+            const grid = document.getElementById('results-grid');
+            const listWrap = document.getElementById('results-list-wrap');
+            grid.classList.add('hidden');
+            listWrap.classList.add('hidden');
+            sk.classList.remove('hidden');
+
+            sk.innerHTML = Array.from({ length: 5 }).map(() => `
+                <div class="app-surface rounded-2xl border app-border p-3.5 sm:p-4 lg:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 lg:gap-6">
+                    <div class="w-full sm:w-64 md:w-80 lg:w-[420px] xl:w-[460px] aspect-video rounded-xl lite-skeleton shrink-0"></div>
+                    <div class="flex-1 flex flex-col justify-between gap-4 py-1">
+                        <div class="space-y-3">
+                            <div class="flex gap-2">
+                                <div class="h-5 w-16 rounded-md lite-skeleton"></div>
+                                <div class="h-5 w-24 rounded-md lite-skeleton"></div>
+                            </div>
+                            <div class="h-6 w-4/5 rounded-lg lite-skeleton"></div>
+                            <div class="h-4 w-2/5 rounded lite-skeleton"></div>
+                            <div class="space-y-2 pt-1">
+                                <div class="h-3.5 w-full rounded lite-skeleton"></div>
+                                <div class="h-3.5 w-5/6 rounded lite-skeleton"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-3 border-t app-border">
+                            <div class="h-10 w-32 rounded-xl lite-skeleton"></div>
+                            <div class="h-10 w-28 rounded-xl lite-skeleton"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function searchVideos(page = 1) {
+            // Devam eden önceki isteği anında iptal et (donma / yarış durumu önleme)
+            if (searchAbortCtrl) searchAbortCtrl.abort();
+            searchAbortCtrl = new AbortController();
+            const signal = searchAbortCtrl.signal;
+
+            const isLastAdded = state.lastAddedMode;
+            const rawQ = document.getElementById('search-input').value.trim();
+            const scope = document.getElementById('filter-scope').value;
+            const lang = document.getElementById('filter-lang').value;
+            const yStart = document.getElementById('filter-year-start').value.trim();
+            const yEnd = document.getElementById('filter-year-end').value.trim();
+            const sort = isLastAdded ? 'publicdate desc' : document.getElementById('filter-sort').value;
+            const exact = document.getElementById('filter-exact').checked;
+            const hdOnly = document.getElementById('filter-hd-ready').checked;
+
+            state.page = Math.max(1, page);
+            document.getElementById('results-status').textContent = isLastAdded
+                ? 'Son eklenen videolar getiriliyor...'
+                : `"${rawQ || 'Arşiv'}" aranıyor...`;
+
+            showSkeleton();
+
+            try {
+                const parts = ['mediatype:movies', 'NOT access-restricted-item:true'];
+
+                if (!isLastAdded) {
+                    if (hdOnly) {
+                        parts.push('(format:"h.264" OR format:"h.264 HD" OR format:"MPEG4" OR format:"WebM")');
+                    }
+                    if (rawQ) {
+                        const cleaned = rawQ.replace(/[()"]/g, ' ').trim();
+                        const expr = exact ? `"${cleaned}"` : cleaned;
+                        if (scope === 'title') parts.push(`title:(${expr})`);
+                        else if (scope === 'creator') parts.push(`creator:(${expr})`);
+                        else if (scope === 'subject') parts.push(`subject:(${expr})`);
+                        else if (scope === 'collection') parts.push(`collection:(${expr})`);
+                        else parts.push(`(title:(${expr}) OR creator:(${expr}) OR subject:(${expr}) OR description:(${expr}))`);
+                    }
+                    if (lang) parts.push(`language:${lang}`);
+                    if (yStart || yEnd) {
+                        const s = /^\d{4}$/.test(yStart) ? yStart : '*';
+                        const e = /^\d{4}$/.test(yEnd) ? yEnd : '*';
+                        parts.push(`date:[${s} TO ${e}]`);
+                    }
+                }
+
+                const q = parts.join(' AND ');
+                const fl = 'fl[]=identifier&fl[]=title&fl[]=creator&fl[]=date&fl[]=year&fl[]=publicdate&fl[]=language&fl[]=runtime&fl[]=downloads&fl[]=description&fl[]=subject&fl[]=item_size';
+                const sortParam = sort ? `&sort[]=${encodeURIComponent(sort)}` : '';
+                const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&${fl}${sortParam}&rows=${ROWS_PER_PAGE}&page=${state.page}&output=json`;
+
+                const res = await fetchWithTimeout(url, signal, 14000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const data = await res.json();
+                state.results = data?.response?.docs || [];
+                state.totalFound = Number(data?.response?.numFound || 0);
+
+                document.getElementById('skeleton-container').classList.add('hidden');
+                renderResults();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (err) {
+                if (err?.name === 'AbortError' && err !== 'timeout') return;
+                document.getElementById('skeleton-container').classList.add('hidden');
+                const grid = document.getElementById('results-grid');
+                grid.classList.remove('hidden');
+                document.getElementById('results-status').textContent = 'Bağlantı sorunu oluştu.';
+                grid.innerHTML = `
+                    <div class="col-span-full app-surface rounded-2xl border border-red-400/40 p-8 text-center space-y-3">
+                        <p class="text-sm font-extrabold">Internet Archive Yanıt Vermedi</p>
+                        <p class="text-xs app-text-muted">${escapeHtml(err?.message || 'İstek zaman aşımına uğradı veya internet bağlantısı kesildi.')}</p>
+                        <button type="button" onclick="searchVideos(${state.page})" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold btn-accent">Tekrar Dene</button>
+                    </div>
+                `;
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // 4. SONUÇLARI ÇİZME (SAF LAZY <img>, 10 VİDEO / SAYFA, SIFIR CANVAS)
+        // -----------------------------------------------------------------
+        function renderResults() {
+            const grid = document.getElementById('results-grid');
+            const listWrap = document.getElementById('results-list-wrap');
+            const tbody = document.getElementById('results-list-body');
+            const status = document.getElementById('results-status');
+            const docs = state.results;
+
+            if (!docs.length) {
+                grid.classList.remove('hidden');
+                listWrap.classList.add('hidden');
+                document.getElementById('pagination-top').classList.add('hidden');
+                document.getElementById('pagination-bottom').classList.add('hidden');
+                status.textContent = 'Eşleşen video bulunamadı.';
+                grid.innerHTML = `
+                    <div class="col-span-full app-surface rounded-2xl border app-border p-10 text-center space-y-3">
+                        <p class="text-base font-extrabold">Sonuç Bulunamadı</p>
+                        <p class="text-xs app-text-muted">Farklı bir kelime deneyebilir veya "HD/MP4 Hazır" filtresini kapatabilirsiniz.</p>
+                        <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold btn-accent">Rastgele Yeni Arama</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(state.totalFound / ROWS_PER_PAGE));
+            const fromNum = (state.page - 1) * ROWS_PER_PAGE + 1;
+            const toNum = fromNum + docs.length - 1;
+            status.textContent = `${state.totalFound.toLocaleString('tr-TR')} video bulundu • ${fromNum}–${toNum} arası (Sayfa ${state.page} / ${totalPages.toLocaleString('tr-TR')})`;
+
+            renderPagination(state.page, totalPages);
+
+            if (state.viewMode === 'grid') {
+                listWrap.classList.add('hidden');
+                grid.classList.remove('hidden');
+                grid.innerHTML = docs.map((doc, idx) => {
+                    const id = doc.identifier;
+                    const itemNum = fromNum + idx;
+                    const title = Array.isArray(doc.title) ? doc.title[0] : (doc.title || id);
+                    const creator = Array.isArray(doc.creator) ? doc.creator.join(', ') : (doc.creator || 'Bilinmeyen Yapımcı');
+                    const year = extractYear(doc);
+                    const runtime = formatRuntime(doc.runtime);
+                    const views = doc.downloads ? Number(doc.downloads).toLocaleString('tr-TR') : '0';
+                    const langRaw = Array.isArray(doc.language) ? doc.language[0] : (doc.language || '');
+                    const langLabel = LANGUAGE_MAP[String(langRaw).toLowerCase()] || (langRaw ? String(langRaw).toUpperCase() : '');
+                    const sizeText = doc.item_size ? formatBytes(doc.item_size) : '';
+                    const added = state.lastAddedMode ? formatDateTimeTr(doc.publicdate) : '';
+                    const desc = stripHtmlSafe(Array.isArray(doc.description) ? doc.description.join(' ') : doc.description);
+                    const rawSubs = doc.subject ? (Array.isArray(doc.subject) ? doc.subject : String(doc.subject).split(/[;,]/)) : [];
+                    const tags = rawSubs.map(s => String(s).trim()).filter(s => s && s.length <= 28).slice(0, 4);
+                    const saved = isSaved(id);
+
+                    return `
+                        <article class="video-row-card app-surface rounded-2xl border app-border p-3.5 sm:p-4 lg:p-5 shadow-sm flex flex-col sm:flex-row gap-4 sm:gap-5 lg:gap-6 group">
+                            <!-- Tek Satırda Geniş 16:9 Sinematik Önizleme (Lazy Thumbnail) -->
+                            <div onclick="openVideoModal('${escapeAttr(id)}', 'player')" class="relative w-full sm:w-64 md:w-80 lg:w-[420px] xl:w-[460px] aspect-video rounded-xl overflow-hidden bg-slate-900 shrink-0 cursor-pointer ring-1 ring-black/10">
+                                <img src="${getThumbUrl(id)}" alt="${escapeAttr(title)}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" onerror="this.onerror=null;this.src='${FALLBACK_THUMB}';">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none"></div>
+
+                                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-600/95 backdrop-blur-sm text-white text-[10px] sm:text-[11px] font-extrabold tracking-wide shadow">HD</span>
+                                    ${langLabel ? `<span class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold">${escapeHtml(langLabel)}</span>` : ''}
+                                </div>
+
+                                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/55 backdrop-blur-sm text-white/90 text-[10px] font-bold tabular-nums">#${itemNum}</span>
+
+                                <span class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <span class="play-orb w-14 h-14 rounded-full bg-black/55 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center shadow-2xl transition-all duration-200 group-hover:bg-emerald-600 group-hover:border-emerald-300/70 group-hover:scale-110">
+                                        <svg class="w-6 h-6 ml-0.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                    </span>
+                                </span>
+
+                                <div class="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-2 pointer-events-none">
+                                    <span class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-white/95 text-[10px] sm:text-[11px] font-semibold flex items-center gap-1">
+                                        <svg class="w-3 h-3 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <span>${views}</span>
+                                    </span>
+                                    ${runtime ? `<span class="px-2.5 py-0.5 rounded-md bg-black/80 backdrop-blur-sm text-white text-[11px] font-bold tracking-wide tabular-nums shadow">${escapeHtml(runtime)}</span>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Ferah Bilgi, Özet ve Aksiyon Alanı -->
+                            <div class="flex-1 min-w-0 flex flex-col justify-between gap-4 py-0.5">
+                                <div class="space-y-2.5">
+                                    <!-- Meta Rozetleri -->
+                                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                                        ${year ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md app-surface-alt border app-border app-text-secondary">
+                                            <svg class="w-3 h-3 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                            <span>${escapeHtml(year)}</span>
+                                        </span>` : ''}
+                                        <span class="px-2 py-0.5 rounded-md app-surface-alt border app-border app-text-secondary">${views} izlenme</span>
+                                        ${sizeText && sizeText !== '-' ? `<span class="px-2 py-0.5 rounded-md app-surface-alt border app-border app-text-muted">${escapeHtml(sizeText)}</span>` : ''}
+                                        ${added ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-700 font-bold">Eklenme: ${escapeHtml(added)}</span>` : ''}
+                                    </div>
+
+                                    <!-- Video Başlığı ve Yapımcı -->
+                                    <div class="space-y-1">
+                                        <h3 onclick="openVideoModal('${escapeAttr(id)}', 'player')" class="text-base sm:text-lg lg:text-xl font-extrabold leading-snug line-clamp-2 cursor-pointer group-hover:text-blue-600 transition" title="${escapeAttr(title)}">${escapeHtml(title)}</h3>
+                                        <p class="text-xs sm:text-sm font-semibold app-text-secondary truncate flex items-center gap-1.5" title="${escapeAttr(creator)}">
+                                            <svg class="w-3.5 h-3.5 app-text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                            <span class="truncate">${escapeHtml(creator)}</span>
+                                        </p>
+                                    </div>
+
+                                    <!-- Açıklama -->
+                                    ${desc ? `<p class="text-xs sm:text-sm app-text-muted leading-relaxed line-clamp-2 lg:line-clamp-3">${escapeHtml(desc)}</p>` : ''}
+
+                                    <!-- Konu Etiketleri -->
+                                    ${tags.length ? `
+                                        <div class="hidden md:flex flex-wrap items-center gap-1.5 pt-0.5">
+                                            ${tags.map(t => `<button type="button" onclick="quickSearch('${escapeAttr(t)}')" class="px-2 py-0.5 rounded-md app-surface-alt border app-border hover:border-blue-500/60 hover:text-blue-600 text-[11px] font-medium app-text-muted transition">#${escapeHtml(t)}</button>`).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Alt Aksiyon Çubuğu -->
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t app-border">
+                                    <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-none">
+                                        <button type="button" onclick="openVideoModal('${escapeAttr(id)}', 'player')" class="touch-target touch-target-compact flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+                                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                            <span>HD İzle</span>
+                                        </button>
+                                        <button type="button" onclick="openVideoModal('${escapeAttr(id)}', 'details')" class="touch-target touch-target-compact flex-1 sm:flex-none px-4 py-2.5 rounded-xl app-surface-alt border app-border hover:border-blue-500/60 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                                            <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                                            <span>Detay &amp; İndir</span>
+                                        </button>
+                                    </div>
+
+                                    <button type="button" onclick="toggleSave('${escapeAttr(id)}')" class="touch-target touch-target-compact px-3.5 py-2.5 rounded-xl border ${saved ? 'border-amber-500/60 bg-amber-500/15 text-amber-700' : 'app-border app-surface-alt app-text-secondary hover:border-blue-500/50'} text-xs font-bold transition flex items-center justify-center gap-1.5" title="${saved ? 'Listemden Çıkar' : 'Listeme Ekle'}" aria-label="Kaydet">
+                                        <svg class="w-4 h-4 ${saved ? 'fill-current' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                                        <span class="hidden sm:inline">${saved ? 'Listemde' : 'Listeme Ekle'}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            } else {
+                grid.classList.add('hidden');
+                listWrap.classList.remove('hidden');
+                tbody.innerHTML = docs.map(doc => {
+                    const id = doc.identifier;
+                    const title = Array.isArray(doc.title) ? doc.title[0] : (doc.title || id);
+                    const creator = Array.isArray(doc.creator) ? doc.creator.join(', ') : (doc.creator || '-');
+                    const year = extractYear(doc) || '-';
+                    const runtime = formatRuntime(doc.runtime) || '-';
+                    const views = doc.downloads ? Number(doc.downloads).toLocaleString('tr-TR') : '0';
+                    const saved = isSaved(id);
+
+                    return `
+                        <tr class="hover:bg-slate-500/5 transition">
+                            <td class="py-2 px-3 w-28">
+                                <div onclick="openVideoModal('${escapeAttr(id)}', 'player')" class="w-24 aspect-video rounded-lg overflow-hidden bg-slate-900 cursor-pointer relative">
+                                    <img src="${getThumbUrl(id)}" alt="${escapeAttr(title)}" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${FALLBACK_THUMB}';">
+                                </div>
+                            </td>
+                            <td class="py-2 px-3 max-w-xs">
+                                <button type="button" onclick="openVideoModal('${escapeAttr(id)}', 'player')" class="text-left font-bold hover:text-blue-600 line-clamp-2">${escapeHtml(title)}</button>
+                                <p class="text-[11px] app-text-muted truncate">${escapeHtml(creator)}</p>
+                            </td>
+                            <td class="py-2 px-3 hidden sm:table-cell whitespace-nowrap">${escapeHtml(year)}</td>
+                            <td class="py-2 px-3 hidden md:table-cell whitespace-nowrap">${escapeHtml(runtime)}</td>
+                            <td class="py-2 px-3 hidden lg:table-cell whitespace-nowrap">${views}</td>
+                            <td class="py-2 px-3 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" onclick="openVideoModal('${escapeAttr(id)}', 'player')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">HD İzle</button>
+                                    <button type="button" onclick="openVideoModal('${escapeAttr(id)}', 'details')" class="px-2.5 py-1.5 rounded-lg app-surface-alt border app-border text-xs font-bold">Detay</button>
+                                    <button type="button" onclick="toggleSave('${escapeAttr(id)}')" class="p-1.5 rounded-lg border ${saved ? 'border-amber-500/60 bg-amber-500/15 text-amber-600' : 'app-border app-surface-alt'}" title="Kaydet">
+                                        <svg class="w-3.5 h-3.5 ${saved ? 'fill-current' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderPagination(cur, total) {
+            const topEl = document.getElementById('pagination-top');
+            const botEl = document.getElementById('pagination-bottom');
+
+            if (total <= 1) {
+                topEl.classList.add('hidden');
+                botEl.classList.add('hidden');
+                return;
+            }
+
+            topEl.classList.remove('hidden');
+            botEl.classList.remove('hidden');
+
+            topEl.innerHTML = `
+                <button type="button" onclick="searchVideos(${cur - 1})" ${cur <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border app-border app-surface text-xs font-bold disabled:opacity-35">←</button>
+                <span class="px-2 text-xs font-bold">${cur} / ${total.toLocaleString('tr-TR')}</span>
+                <button type="button" onclick="searchVideos(${cur + 1})" ${cur >= total ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border app-border app-surface text-xs font-bold disabled:opacity-35">→</button>
+            `;
+
+            // Akıllı sayfa numaraları (maks 5 komşu buton)
+            const pages = [];
+            const start = Math.max(1, cur - 2);
+            const end = Math.min(total, cur + 2);
+            if (start > 1) pages.push(1);
+            if (start > 2) pages.push('...');
+            for (let p = start; p <= end; p++) pages.push(p);
+            if (end < total - 1) pages.push('...');
+            if (end < total) pages.push(total);
+
+            botEl.innerHTML = `
+                <button type="button" onclick="searchVideos(${cur - 1})" ${cur <= 1 ? 'disabled' : ''} class="touch-target touch-target-compact px-3 py-1.5 rounded-xl border app-border app-surface text-xs font-bold disabled:opacity-35">← Önceki</button>
+                ${pages.map(p => p === '...'
+                    ? `<span class="px-1.5 text-xs app-text-muted">…</span>`
+                    : `<button type="button" onclick="searchVideos(${p})" class="touch-target touch-target-compact min-w-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${p === cur ? 'bg-blue-600 text-white border-blue-600 btn-accent' : 'app-surface app-border hover:border-blue-500'}">${p}</button>`
+                ).join('')}
+                <button type="button" onclick="searchVideos(${cur + 1})" ${cur >= total ? 'disabled' : ''} class="touch-target touch-target-compact px-3 py-1.5 rounded-xl border app-border app-surface text-xs font-bold disabled:opacity-35">Sonraki →</button>
+                <form onsubmit="event.preventDefault(); jumpToPage(${total});" class="inline-flex items-center gap-1 ml-1">
+                    <input type="number" id="jump-page-num" min="1" max="${total}" value="${cur}" aria-label="Sayfa Numarası" class="w-16 px-2 py-1.5 rounded-xl border app-input text-xs font-bold text-center h-[36px]">
+                    <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold h-[36px] btn-accent">Git</button>
+                </form>
+            `;
+        }
+
+        function jumpToPage(total) {
+            const val = Number(document.getElementById('jump-page-num')?.value || 1);
+            searchVideos(Math.max(1, Math.min(total, val)));
+        }
+
+        // -----------------------------------------------------------------
+        // 5. GELİŞMİŞ HD VİDEO OYNATICI (AKILLI ÇOKLU AKIŞ + OTOMATİK YEDEK)
+        // -----------------------------------------------------------------
+        function scoreAndClassifyStream(file, id) {
+            const name = file.name || '';
+            const lower = name.toLowerCase();
+            const fmt = String(file.format || '').toLowerCase();
+            const size = Number(file.size || 0);
+            const h = Number(file.height || 0);
+            const w = Number(file.width || 0);
+
+            let score = 400;
+            let tag = 'MP4';
+
+            if (h >= 2160 || /2160p|4k/i.test(lower)) { score = 2160; tag = '4K UHD'; }
+            else if (h >= 1080 || /1080p|fullhd|fhd/i.test(lower + ' ' + fmt)) { score = 1080; tag = '1080p Full HD'; }
+            else if (h >= 720 || /720p|\bhd\b/i.test(lower + ' ' + fmt)) { score = 720; tag = '720p HD'; }
+            else if (lower.endsWith('.ia.mp4')) { score = 710; tag = 'H.264 Akış HD'; }
+            else if (file.source === 'original' && lower.endsWith('.mp4')) { score = 800; tag = 'Orijinal HD MP4'; }
+            else if (h >= 480 || /480p/i.test(lower)) { score = 480; tag = '480p SD'; }
+            else if (lower.includes('_512kb.mp4')) { score = 240; tag = '240p Hafif'; }
+            else if (lower.endsWith('.webm')) { score = 580; tag = 'WebM HD'; }
+            else if (lower.endsWith('.ogv')) { score = 280; tag = 'OGV'; }
+
+            const url = `https://archive.org/download/${encodeURIComponent(id)}/${encodeArchivePath(name)}`;
+            const dim = (w > 0 && h > 0) ? ` ${w}×${h}` : '';
+            const label = `${tag}${dim} • ${formatBytes(size)}`;
+
+            return { name, url, score, tag, label, size };
+        }
+
+        function setBuffering(show, text = 'Yükleniyor...') {
+            state.isStreamLoading = show;
+            const el = document.getElementById('player-buffering');
+            const tx = document.getElementById('player-buffering-text');
+            const fbBtn = document.getElementById('btn-buffer-fallback');
+            if (tx) tx.textContent = text;
+            if (el) el.classList.toggle('hidden', !show);
+
+            if (bufferingFallbackTimer) {
+                clearTimeout(bufferingFallbackTimer);
+                bufferingFallbackTimer = null;
+            }
+
+            if (fbBtn) fbBtn.classList.add('hidden');
+
+            // HD akış 4.5 sn'den uzun sürerse kullanıcıya beklemeden Embed Yedek seçeneği sun
+            if (show && state.engine === 'native' && state.activeId) {
+                bufferingFallbackTimer = setTimeout(() => {
+                    if (state.isStreamLoading && state.engine === 'native' && state.activeId) {
+                        fbBtn?.classList.remove('hidden');
+                    }
+                }, 4500);
+            }
+        }
+
+        function cacheMetadata(id, data) {
+            if (metadataCache.size >= META_CACHE_LIMIT) {
+                const firstKey = metadataCache.keys().next().value;
+                metadataCache.delete(firstKey);
+            }
+            metadataCache.set(id, data);
+        }
+
+        async function openVideoModal(id, initialTab = 'player') {
+            if (metaAbortCtrl) metaAbortCtrl.abort();
+            metaAbortCtrl = new AbortController();
+
+            state.activeId = id;
+            state.streams = [];
+            state.streamAttemptIdx = 0;
+            state.activeStreamUrl = '';
+            clearLoop();
+            cleanupSubtitleBlob();
+            setPictureFilter('none');
+            document.getElementById('hd-speed-select').value = '1';
+
+            const modal = document.getElementById('video-modal');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            const baseDoc = state.results.find(d => d.identifier === id) ||
+                            state.savedVideos.find(d => d.identifier === id) ||
+                            { identifier: id, title: id };
+            state.activeDoc = baseDoc;
+
+            const titleInit = Array.isArray(baseDoc.title) ? baseDoc.title[0] : (baseDoc.title || id);
+            document.getElementById('modal-title').textContent = titleInit;
+            document.getElementById('modal-id-label').textContent = `archive.org/details/${id}`;
+            document.getElementById('modal-hd-badge').textContent = 'HD';
+            document.getElementById('detail-thumb').src = getThumbUrl(id);
+            document.getElementById('hd-video').poster = getThumbUrl(id);
+            document.getElementById('stream-meta-label').textContent = 'HD akışlar taranıyor...';
+            document.getElementById('hd-quality-select').innerHTML = '<option value="">Taranıyor...</option>';
+            applyMuteState();
+            updateMuteUI();
+            syncModalSaveBtn();
+
+            switchModalTab(initialTab);
+            setEngine('native', false);
+            setBuffering(true, 'En yüksek HD kalite aranıyor...');
+
+            try {
+                let metaJson = metadataCache.get(id);
+                if (!metaJson) {
+                    const res = await fetchWithTimeout(
+                        `https://archive.org/metadata/${encodeURIComponent(id)}`,
+                        metaAbortCtrl.signal,
+                        12000
+                    );
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    metaJson = await res.json();
+                    cacheMetadata(id, metaJson);
+                }
+
+                // Kullanıcı bu sırada modalı kapattıysa veya başka video açtıysa çık
+                if (state.activeId !== id) return;
+
+                const meta = metaJson.metadata || {};
+                const files = Array.isArray(metaJson.files) ? metaJson.files : [];
+                const mergedDoc = { ...baseDoc, ...meta, identifier: id };
+                state.activeDoc = mergedDoc;
+
+                // Detay & Kaynakça alanlarını doldur
+                fillDetailsAndCitations(mergedDoc, files);
+
+                // Oynatılabilir HTML5 HD akışlarını çıkar ve sırala
+                const playableExts = ['.mp4', '.m4v', '.webm', '.ogv'];
+                const streams = files
+                    .filter(f => f.name && playableExts.some(ext => f.name.toLowerCase().endsWith(ext)))
+                    .map(f => scoreAndClassifyStream(f, id))
+                    .sort((a, b) => (b.score - a.score) || (b.size - a.size));
+
+                state.streams = streams;
+                renderStreamOptions();
+
+                // Altyazı varsa yükle (arkaplanda, oynatmayı bekletmez)
+                attachSubtitleIfAvailable(id, files, metaAbortCtrl.signal);
+
+                if (streams.length > 0) {
+                    state.streamAttemptIdx = 0;
+                    playStreamByIndex(0, initialTab === 'player');
+                } else {
+                    setBuffering(false);
+                    setEngine('embed', initialTab === 'player');
+                }
+            } catch (err) {
+                if (err?.name === 'AbortError' && err !== 'timeout') return;
+                if (state.activeId !== id) return;
+                fillDetailsAndCitations(baseDoc, []);
+                setBuffering(false);
+                setEngine('embed', initialTab === 'player');
+            }
+        }
+
+        function renderStreamOptions() {
+            const sel = document.getElementById('hd-quality-select');
+            if (!state.streams.length) {
+                sel.innerHTML = '<option value="">Embed Oynatıcı</option>';
+                return;
+            }
+            sel.innerHTML = state.streams.map((s, idx) =>
+                `<option value="${idx}">${escapeHtml(s.label)}</option>`
+            ).join('');
+        }
+
+        function playStreamByIndex(index, autoPlay = true, resumeSec = 0) {
+            const s = state.streams[index];
+            if (!s) {
+                setBuffering(false);
+                setEngine('embed', autoPlay);
+                return;
+            }
+
+            state.streamAttemptIdx = index;
+            state.activeStreamUrl = s.url;
+            document.getElementById('hd-quality-select').value = String(index);
+            document.getElementById('stream-meta-label').textContent = s.label;
+            document.getElementById('modal-hd-badge').textContent = s.tag.toUpperCase();
+
+            const video = document.getElementById('hd-video');
+            applyMuteState();
+            setBuffering(true, `${s.tag} yükleniyor...`);
+
+            video.onloadedmetadata = () => {
+                if (state.activeStreamUrl !== s.url) return;
+                applyMuteState();
+                setBuffering(false);
+                const vw = video.videoWidth || 0;
+                const vh = video.videoHeight || 0;
+                if (vw && vh) {
+                    document.getElementById('stream-meta-label').textContent = `${s.tag} (${vw}×${vh}p)`;
+                    document.getElementById('modal-hd-badge').textContent = vh >= 1080 ? '1080p HD' : (vh >= 720 ? '720p HD' : `${vh}p`);
+                }
+                if (resumeSec > 0 && video.duration && resumeSec < video.duration) {
+                    video.currentTime = resumeSec;
+                }
+                if (autoPlay && state.modalTab === 'player') {
+                    video.play().catch(() => {});
+                }
+            };
+
+            video.onerror = () => {
+                if (state.activeStreamUrl !== s.url || state.engine !== 'native') return;
+                // Otomatik çoklu akış deneme zinciri (bir sonraki uyumlu HD/MP4 akışına geç)
+                if (state.streamAttemptIdx + 1 < state.streams.length) {
+                    playStreamByIndex(state.streamAttemptIdx + 1, autoPlay, resumeSec);
+                } else {
+                    setBuffering(false);
+                    setEngine('embed', autoPlay);
+                    showToast('Doğrudan akış açılamadı, Embed yedek oynatıcıya geçildi.', 'info');
+                }
+            };
+
+            video.src = s.url;
+            video.load();
+        }
+
+        function switchStream(idxStr) {
+            const idx = Number(idxStr);
+            const video = document.getElementById('hd-video');
+            const cur = video && !Number.isNaN(video.currentTime) ? video.currentTime : 0;
+            setEngine('native', false);
+            playStreamByIndex(idx, true, cur);
+        }
+
+        function setEngine(engine, loadEmbedNow = true) {
+            state.engine = engine;
+            const video = document.getElementById('hd-video');
+            const iframe = document.getElementById('embed-iframe');
+            const bNat = document.getElementById('btn-eng-native');
+            const bEmb = document.getElementById('btn-eng-embed');
+            const qSel = document.getElementById('hd-quality-select');
+
+            if (engine === 'native') {
+                iframe.classList.add('hidden');
+                iframe.src = 'about:blank';
+                video.classList.remove('hidden');
+                qSel.classList.remove('hidden');
+                bNat.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition';
+                bEmb.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold app-text-secondary transition';
+            } else {
+                video.pause();
+                video.classList.add('hidden');
+                qSel.classList.add('hidden');
+                setBuffering(false);
+                bEmb.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 text-white btn-accent transition';
+                bNat.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold app-text-secondary transition';
+                if (state.activeId && loadEmbedNow) {
+                    iframe.classList.remove('hidden');
+                    const mp = state.absoluteMute ? '&mute=1' : '';
+                    iframe.src = `https://archive.org/embed/${encodeURIComponent(state.activeId)}?autoplay=1${mp}`;
+                    document.getElementById('stream-meta-label').textContent = state.absoluteMute
+                        ? 'Embed Yedek (Sessiz — gerekirse oynatıcıdan kısın)'
+                        : 'Archive.org Embed (Sesli)';
+                }
+            }
+            updateMuteUI();
+        }
+
+        async function attachSubtitleIfAvailable(id, files, signal) {
+            const ccBtn = document.getElementById('btn-cc');
+            ccBtn.classList.add('hidden');
+            const subFile = files.find(f => f.name && /\.(vtt|srt)$/i.test(f.name));
+            if (!subFile) return;
+
+            try {
+                const res = await fetchWithTimeout(
+                    `https://archive.org/download/${encodeURIComponent(id)}/${encodeArchivePath(subFile.name)}`,
+                    signal,
+                    8000
+                );
+                if (!res.ok || state.activeId !== id) return;
+                let text = await res.text();
+                if (subFile.name.toLowerCase().endsWith('.srt')) {
+                    text = 'WEBVTT\n\n' + text.replace(/\r+/g, '').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+                }
+                cleanupSubtitleBlob();
+                const blob = new Blob([text], { type: 'text/vtt;charset=utf-8' });
+                state.subtitleBlobUrl = URL.createObjectURL(blob);
+
+                const video = document.getElementById('hd-video');
+                video.querySelectorAll('track').forEach(t => t.remove());
+                const track = document.createElement('track');
+                track.kind = 'subtitles';
+                track.label = 'Altyazı';
+                track.srclang = 'tr';
+                track.src = state.subtitleBlobUrl;
+                track.default = true;
+                video.appendChild(track);
+
+                state.subtitlesVisible = true;
+                ccBtn.classList.remove('hidden');
+                ccBtn.textContent = 'CC: AÇIK';
+            } catch (_) {}
+        }
+
+        function cleanupSubtitleBlob() {
+            const video = document.getElementById('hd-video');
+            if (video) video.querySelectorAll('track').forEach(t => t.remove());
+            if (state.subtitleBlobUrl) {
+                URL.revokeObjectURL(state.subtitleBlobUrl);
+                state.subtitleBlobUrl = '';
+            }
+        }
+
+        function toggleSubtitles() {
+            const video = document.getElementById('hd-video');
+            const ccBtn = document.getElementById('btn-cc');
+            if (!video || !video.textTracks || !video.textTracks.length) return;
+            state.subtitlesVisible = !state.subtitlesVisible;
+            video.textTracks[0].mode = state.subtitlesVisible ? 'showing' : 'hidden';
+            ccBtn.textContent = state.subtitlesVisible ? 'CC: AÇIK' : 'CC: KAPALI';
+        }
+
+        function setPlaybackSpeed(val) {
+            const video = document.getElementById('hd-video');
+            if (video) video.playbackRate = Number(val) || 1;
+        }
+
+        function setPictureFilter(key) {
+            const video = document.getElementById('hd-video');
+            const map = {
+                none: 'none',
+                vivid: 'contrast(1.14) saturate(1.22) brightness(1.04)',
+                bright: 'brightness(1.28) contrast(1.1)',
+                cinema: 'grayscale(1) contrast(1.2)'
+            };
+            if (video) video.style.filter = map[key] || 'none';
+            const sel = document.getElementById('hd-filter-select');
+            if (sel) sel.value = key;
+        }
+
+        function toggleObjectFit() {
+            const video = document.getElementById('hd-video');
+            const btn = document.getElementById('btn-fit');
+            state.objectFit = state.objectFit === 'contain' ? 'cover' : 'contain';
+            video.classList.toggle('object-contain', state.objectFit === 'contain');
+            video.classList.toggle('object-cover', state.objectFit === 'cover');
+            btn.textContent = state.objectFit === 'contain' ? 'Sığdır' : 'Doldur';
+        }
+
+        function togglePlayPause() {
+            const video = document.getElementById('hd-video');
+            if (state.engine !== 'native') return;
+            if (video.paused) {
+                applyMuteState();
+                video.play().catch(() => {});
+            } else {
+                video.pause();
+            }
+        }
+
+        function skipSeconds(sec) {
+            const video = document.getElementById('hd-video');
+            if (state.engine !== 'native' || Number.isNaN(video.duration)) return;
+            video.currentTime = Math.max(0, Math.min(video.duration, (video.currentTime || 0) + sec));
+        }
+
+        function jumpToInputTime() {
+            const raw = document.getElementById('jump-time-input').value.trim();
+            if (!raw) return;
+            const parts = raw.split(':').map(Number);
+            if (parts.some(Number.isNaN)) {
+                showToast('Örnek format: 02:30 veya 90', 'error');
+                return;
+            }
+            const total = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2]
+                : parts.length === 2 ? parts[0] * 60 + parts[1] : parts[0];
+
+            if (state.engine === 'native') {
+                const video = document.getElementById('hd-video');
+                video.currentTime = Math.max(0, total);
+                video.play().catch(() => {});
+            } else if (state.activeId) {
+                const mp = state.absoluteMute ? '&mute=1' : '';
+                document.getElementById('embed-iframe').src = `https://archive.org/embed/${encodeURIComponent(state.activeId)}?autoplay=1&start=${Math.floor(total)}${mp}`;
+            }
+        }
+
+        function setLoopPoint(p) {
+            const video = document.getElementById('hd-video');
+            if (state.engine !== 'native') return;
+            const t = video.currentTime || 0;
+            if (p === 'A') {
+                state.loopA = t;
+                document.getElementById('btn-loop-a').textContent = `A: ${formatTime(t)}`;
+            } else {
+                state.loopB = t;
+                document.getElementById('btn-loop-b').textContent = `B: ${formatTime(t)}`;
+            }
+            document.getElementById('btn-loop-clear').classList.remove('hidden');
+        }
+
+        function clearLoop() {
+            state.loopA = null;
+            state.loopB = null;
+            document.getElementById('btn-loop-a').textContent = 'A: --:--';
+            document.getElementById('btn-loop-b').textContent = 'B: --:--';
+            document.getElementById('btn-loop-clear').classList.add('hidden');
+        }
+
+        async function togglePip() {
+            const video = document.getElementById('hd-video');
+            if (state.engine !== 'native') {
+                showToast('PiP sadece HD Native oynatıcıda çalışır.', 'info');
+                return;
+            }
+            try {
+                if (document.pictureInPictureElement) await document.exitPictureInPicture();
+                else if (document.pictureInPictureEnabled) await video.requestPictureInPicture();
+            } catch (_) {
+                showToast('Önce videoyu oynatın.', 'info');
+            }
+        }
+
+        function toggleFullscreen() {
+            const box = document.getElementById('video-modal-box');
+            const stage = document.getElementById('player-stage');
+            const btn = document.getElementById('btn-fs');
+            state.isFullscreen = !state.isFullscreen;
+            box.classList.toggle('modal-fullscreen-mode', state.isFullscreen);
+            stage.classList.toggle('max-h-[68vh]', !state.isFullscreen);
+            stage.classList.toggle('max-h-[78vh]', state.isFullscreen);
+            btn.textContent = state.isFullscreen ? 'Çıkış' : 'Tam Ekran';
+        }
+
+        function switchModalTab(tab) {
+            state.modalTab = tab;
+            ['player', 'details', 'cite'].forEach(t => {
+                document.getElementById(`mpanel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`mtab-${t}`);
+                if (t === tab) {
+                    btn.className = t === 'player'
+                        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+                        : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white btn-accent transition';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary hover:opacity-80 transition';
+                }
+            });
+
+            // Kullanıcı detay sekmesinden oynatıcıya geçerse ve embed henüz yüklenmediyse başlat
+            if (tab === 'player' && state.engine === 'embed' && state.activeId) {
+                const iframe = document.getElementById('embed-iframe');
+                if (iframe && (iframe.src === 'about:blank' || !iframe.src)) {
+                    setEngine('embed', true);
+                }
+            }
+        }
+
+        function fillDetailsAndCitations(doc, files) {
+            const id = doc.identifier;
+            const title = Array.isArray(doc.title) ? doc.title[0] : (doc.title || id);
+            const creator = Array.isArray(doc.creator) ? doc.creator.join(', ') : (doc.creator || 'Bilinmeyen Yapımcı');
+            const year = extractYear(doc) || '-';
+            const langRaw = Array.isArray(doc.language) ? doc.language[0] : (doc.language || '');
+            const lang = LANGUAGE_MAP[langRaw.toLowerCase()] || (langRaw ? langRaw.toUpperCase() : '-');
+            const duration = formatRuntime(doc.runtime) || '-';
+            const views = doc.downloads ? Number(doc.downloads).toLocaleString('tr-TR') : '-';
+            const added = formatDateTimeTr(doc.publicdate) || '-';
+            const desc = stripHtmlSafe(Array.isArray(doc.description) ? doc.description.join('\n\n') : doc.description) || 'Açıklama bulunmuyor.';
+
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('detail-title').textContent = title;
+            document.getElementById('detail-creator').textContent = creator;
+            document.getElementById('detail-year').textContent = year;
+            document.getElementById('detail-duration').textContent = duration;
+            document.getElementById('detail-lang').textContent = lang;
+            document.getElementById('detail-views').textContent = views;
+            document.getElementById('detail-added').textContent = added;
+            document.getElementById('detail-desc').textContent = desc;
+            document.getElementById('detail-archive-link').href = `https://archive.org/details/${encodeURIComponent(id)}`;
+
+            // Konu etiketleri
+            const rawSubs = doc.subject ? (Array.isArray(doc.subject) ? doc.subject : String(doc.subject).split(/[;,]/)) : [];
+            const subs = rawSubs.map(s => String(s).trim()).filter(Boolean).slice(0, 12);
+            const subWrap = document.getElementById('detail-subjects');
+            if (subs.length) {
+                subWrap.classList.remove('hidden');
+                subWrap.innerHTML = subs.map(s =>
+                    `<button type="button" onclick="closeVideoModal(); quickSearch('${escapeAttr(s)}')" class="px-2 py-1 rounded-lg app-surface-alt border app-border hover:border-blue-500 text-[11px] font-semibold">#${escapeHtml(s)}</button>`
+                ).join('');
+            } else {
+                subWrap.classList.add('hidden');
+            }
+
+            // İndirilebilir dosyalar
+            const exts = ['.mp4', '.m4v', '.webm', '.ogv', '.mkv', '.avi', '.mov', '.srt', '.vtt'];
+            const list = files
+                .filter(f => f.name && exts.some(e => f.name.toLowerCase().endsWith(e)))
+                .sort((a, b) => Number(b.size || 0) - Number(a.size || 0));
+
+            const listEl = document.getElementById('detail-files-list');
+            if (!list.length) {
+                listEl.innerHTML = `<p class="text-xs app-text-muted">Doğrudan indirilebilir dosya listesi alınamadı; Archive.org sayfasını kullanabilirsiniz.</p>`;
+            } else {
+                listEl.innerHTML = list.map(f => {
+                    const url = `https://archive.org/download/${encodeURIComponent(id)}/${encodeArchivePath(f.name)}`;
+                    const isSub = /\.(srt|vtt)$/i.test(f.name);
+                    return `
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl app-surface-alt border app-border">
+                            <div class="min-w-0 flex-1">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${isSub ? 'bg-amber-500/20 text-amber-700' : 'bg-emerald-500/20 text-emerald-700'}">${isSub ? 'ALTYAZI' : 'VİDEO'}</span>
+                                <span class="text-xs font-bold ml-1.5 break-all">${escapeHtml(f.name)}</span>
+                                <p class="text-[11px] app-text-muted mt-0.5">${escapeHtml(f.format || 'Dosya')} ${f.width && f.height ? `• ${f.width}×${f.height}` : ''} • ${formatBytes(f.size)}</p>
+                            </div>
+                            <a href="${url}" target="_blank" rel="noopener noreferrer" download class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 btn-accent">İndir</a>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Kaynakça metinleri
+            const url = `https://archive.org/details/${id}`;
+            const pub = Array.isArray(doc.publisher) ? doc.publisher[0] : (doc.publisher || 'Internet Archive');
+            const bibKey = id.replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 28) || 'video';
+            state.citations = {
+                apa: `${creator}. (${year === '-' ? 't.y.' : year}). ${title} [Video]. ${pub}. ${url}`,
+                mla: `${creator}. "${title}." ${pub}, ${year === '-' ? 't.y.' : year}. Internet Archive, ${url}.`,
+                bibtex: `@misc{${bibKey},\n  author = {${creator}},\n  title = {${title}},\n  publisher = {${pub}},\n  year = {${year === '-' ? 'n.d.' : year}},\n  url = {${url}}\n}`
+            };
+            selectCiteFmt(state.citeFmt);
+        }
+
+        function selectCiteFmt(fmt) {
+            state.citeFmt = fmt;
+            document.querySelectorAll('[data-cf]').forEach(btn => {
+                btn.className = btn.dataset.cf === fmt
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-bold app-text-secondary';
+            });
+            document.getElementById('cite-text').textContent = state.citations[fmt] || '';
+        }
+
+        function copyCite() {
+            copyText(state.citations[state.citeFmt] || '', `${state.citeFmt.toUpperCase()} kaynakça kopyalandı.`);
+        }
+
+        function handleModalBackdropClick(e) {
+            if (e.target.id === 'video-modal') closeVideoModal();
+        }
+
+        function closeVideoModal() {
+            if (metaAbortCtrl) metaAbortCtrl.abort();
+            closeUnmuteConfirmModal();
+            if (state.isFullscreen) toggleFullscreen();
+            document.getElementById('video-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+
+            // RAM ve CPU'yu anında serbest bırak
+            const video = document.getElementById('hd-video');
+            if (video) {
+                video.pause();
+                forceLockVideoAudio(video);
+                video.removeAttribute('src');
+                video.removeAttribute('poster');
+                video.load();
+            }
+            const iframe = document.getElementById('embed-iframe');
+            if (iframe) iframe.src = 'about:blank';
+            cleanupSubtitleBlob();
+            setBuffering(false);
+            state.activeId = null;
+            state.activeStreamUrl = '';
+        }
+
+        // -----------------------------------------------------------------
+        // 6. KİŞİSEL İZLEME LİSTEM (YEREL DEPOLAMA & YEDEKLEME)
+        // -----------------------------------------------------------------
+        function loadSaved() {
+            try {
+                const raw = localStorage.getItem(STORAGE_SAVED_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                state.savedVideos = Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                state.savedVideos = [];
+            }
+            updateSavedBadge();
+        }
+
+        function persistSaved() {
+            try { localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(state.savedVideos)); } catch (_) {}
+            updateSavedBadge();
+        }
+
+        function isSaved(id) {
+            return state.savedVideos.some(v => v.identifier === id);
+        }
+
+        function updateSavedBadge() {
+            const c = String(state.savedVideos.length);
+            document.getElementById('saved-count-badge').textContent = c;
+            document.getElementById('mob-saved-badge').textContent = c;
+        }
+
+        function syncModalSaveBtn() {
+            const btn = document.getElementById('player-save-btn');
+            if (!btn || !state.activeId) return;
+            const saved = isSaved(state.activeId);
+            btn.textContent = saved ? 'Listemde ✓' : 'Listeme Ekle';
+            btn.className = saved
+                ? 'px-2.5 py-1.5 rounded-xl border border-amber-500/60 bg-amber-500/15 text-amber-700 text-xs font-bold h-[36px]'
+                : 'px-2.5 py-1.5 rounded-xl border app-border app-surface-alt text-xs font-bold h-[36px]';
+            btn.onclick = () => {
+                toggleSave(state.activeId, state.activeDoc);
+                syncModalSaveBtn();
+            };
+        }
+
+        function toggleSave(id, docOverride = null) {
+            const idx = state.savedVideos.findIndex(v => v.identifier === id);
+            if (idx >= 0) {
+                state.savedVideos.splice(idx, 1);
+                showToast('Listemden çıkarıldı.', 'info');
+            } else {
+                const doc = docOverride || state.results.find(d => d.identifier === id) || { identifier: id, title: id };
+                state.savedVideos.unshift({
+                    identifier: doc.identifier,
+                    title: Array.isArray(doc.title) ? doc.title[0] : (doc.title || id),
+                    creator: Array.isArray(doc.creator) ? doc.creator.join(', ') : (doc.creator || ''),
+                    year: extractYear(doc),
+                    runtime: formatRuntime(doc.runtime),
+                    watchStatus: 'to-watch',
+                    note: '',
+                    savedAt: Date.now()
+                });
+                showToast('İzleme listesine eklendi.', 'success');
+            }
+            persistSaved();
+            if (!document.getElementById('view-search').classList.contains('hidden')) renderResults();
+            if (!document.getElementById('view-saved').classList.contains('hidden')) renderSavedList();
+        }
+
+        function setSavedFilter(status) {
+            state.savedFilter = status;
+            document.querySelectorAll('[data-sf]').forEach(btn => {
+                btn.className = btn.dataset.sf === status
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white btn-accent'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-bold app-surface-alt border app-border';
+            });
+            renderSavedList();
+        }
+
+        function updateSavedStatus(id, status) {
+            const item = state.savedVideos.find(v => v.identifier === id);
+            if (!item) return;
+            item.watchStatus = status;
+            persistSaved();
+            renderSavedList();
+        }
+
+        function updateSavedNote(id, note) {
+            const item = state.savedVideos.find(v => v.identifier === id);
+            if (!item) return;
+            item.note = note;
+            if (noteSaveTimer) clearTimeout(noteSaveTimer);
+            noteSaveTimer = setTimeout(() => persistSaved(), 300);
+        }
+
+        function renderSavedList() {
+            const items = state.savedVideos;
+            document.getElementById('sc-all').textContent = String(items.length);
+            document.getElementById('sc-towatch').textContent = String(items.filter(v => (v.watchStatus || 'to-watch') === 'to-watch').length);
+            document.getElementById('sc-watching').textContent = String(items.filter(v => v.watchStatus === 'watching').length);
+            document.getElementById('sc-completed').textContent = String(items.filter(v => v.watchStatus === 'completed').length);
+            document.getElementById('btn-clear-saved').classList.toggle('hidden', items.length === 0);
+
+            const q = document.getElementById('saved-search-input').value.trim().toLowerCase();
+            const filtered = items.filter(v => {
+                const st = v.watchStatus || 'to-watch';
+                if (state.savedFilter !== 'all' && st !== state.savedFilter) return false;
+                if (q) {
+                    return `${v.title || ''} ${v.creator || ''} ${v.note || ''}`.toLowerCase().includes(q);
+                }
+                return true;
+            });
+
+            const grid = document.getElementById('saved-grid');
+            if (!filtered.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full app-surface rounded-2xl border app-border p-10 text-center space-y-2">
+                        <p class="text-sm font-extrabold">Kayıt Bulunamadı</p>
+                        <p class="text-xs app-text-muted">Arama sonuçlarındaki yer imi butonuna basarak HD videoları buraya kaydedebilirsiniz.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(v => `
+                <article class="video-row-card app-surface rounded-2xl border app-border p-3.5 sm:p-4 lg:p-5 shadow-sm flex flex-col sm:flex-row gap-4 sm:gap-5 lg:gap-6 group">
+                    <div onclick="openVideoModal('${escapeAttr(v.identifier)}', 'player')" class="relative w-full sm:w-64 md:w-80 lg:w-[400px] aspect-video rounded-xl overflow-hidden bg-slate-900 shrink-0 cursor-pointer ring-1 ring-black/10">
+                        <img src="${getThumbUrl(v.identifier)}" alt="${escapeAttr(v.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" onerror="this.onerror=null;this.src='${FALLBACK_THUMB}';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent pointer-events-none"></div>
+                        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-emerald-600/95 text-white text-[10px] font-extrabold shadow">HD</span>
+                        ${v.runtime ? `<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/80 text-white text-[11px] font-bold tabular-nums">${escapeHtml(v.runtime)}</span>` : ''}
+                        <span class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <span class="play-orb w-12 h-12 rounded-full bg-black/55 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center shadow-xl transition-all duration-200 group-hover:bg-emerald-600 group-hover:scale-110">
+                                <svg class="w-5 h-5 ml-0.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                            </span>
+                        </span>
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between gap-3 py-0.5">
+                        <div class="space-y-2">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 onclick="openVideoModal('${escapeAttr(v.identifier)}', 'player')" class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2 cursor-pointer group-hover:text-blue-600 transition">${escapeHtml(v.title)}</h3>
+                                <button type="button" onclick="toggleSave('${escapeAttr(v.identifier)}')" class="px-2.5 py-1 rounded-lg border border-red-400/40 bg-red-500/10 hover:bg-red-600 hover:text-white text-red-600 text-xs font-bold shrink-0 transition" title="Listemden Sil">Sil</button>
+                            </div>
+                            <p class="text-xs sm:text-sm font-medium app-text-muted truncate">${escapeHtml(v.creator || 'Bilinmeyen Yapımcı')}${v.year ? ` • ${escapeHtml(v.year)}` : ''}</p>
+                            <textarea rows="2" oninput="updateSavedNote('${escapeAttr(v.identifier)}', this.value)" onchange="updateSavedNote('${escapeAttr(v.identifier)}', this.value)" placeholder="Kısa araştırma veya zaman damgası notu ekle..." class="w-full px-3 py-2 rounded-xl border app-input text-xs sm:text-sm resize-none">${escapeHtml(v.note || '')}</textarea>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t app-border">
+                            <select onchange="updateSavedStatus('${escapeAttr(v.identifier)}', this.value)" class="touch-target touch-target-compact px-3 py-2 rounded-xl border app-input text-xs font-bold">
+                                <option value="to-watch" ${(v.watchStatus || 'to-watch') === 'to-watch' ? 'selected' : ''}>İzlenecek</option>
+                                <option value="watching" ${v.watchStatus === 'watching' ? 'selected' : ''}>İzleniyor</option>
+                                <option value="completed" ${v.watchStatus === 'completed' ? 'selected' : ''}>İzlendi</option>
+                            </select>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="openVideoModal('${escapeAttr(v.identifier)}', 'details')" class="touch-target touch-target-compact px-3.5 py-2 rounded-xl border app-border app-surface-alt hover:border-blue-500/60 text-xs font-bold transition">Detay</button>
+                                <button type="button" onclick="openVideoModal('${escapeAttr(v.identifier)}', 'player')" class="touch-target touch-target-compact px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                    <span>HD İzle</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function exportSavedJson() {
+            if (!state.savedVideos.length) return showToast('Dışa aktarılacak kayıt yok.', 'info');
+            const blob = new Blob([JSON.stringify(state.savedVideos, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'archivevideo-lite-listem.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('Yedek JSON indirildi.', 'success');
+        }
+
+        function handleImportJsonFile(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const arr = JSON.parse(String(ev.target?.result || '[]'));
+                    if (!Array.isArray(arr)) throw new Error('Geçersiz format');
+                    let added = 0;
+                    arr.forEach(item => {
+                        if (item && typeof item.identifier === 'string' && item.identifier.trim() && !isSaved(item.identifier)) {
+                            state.savedVideos.push({
+                                ...item,
+                                identifier: item.identifier.trim(),
+                                title: typeof item.title === 'string' ? item.title : item.identifier.trim(),
+                                note: typeof item.note === 'string' ? item.note : ''
+                            });
+                            added++;
+                        }
+                    });
+                    persistSaved();
+                    renderSavedList();
+                    showToast(`${added} video aktarıldı.`, 'success');
+                } catch (_) {
+                    showToast('JSON dosyası okunamadı.', 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function openClearConfirm() {
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function confirmClearSaved() {
+            state.savedVideos = [];
+            persistSaved();
+            renderSavedList();
+            closeConfirmModal();
+            showToast('İzleme listesi temizlendi.', 'info');
+        }
+
+        // -----------------------------------------------------------------
+        // 7. VİDEO OLAYLARI & KLAVYE KISAYOLLARI
+        // -----------------------------------------------------------------
+        function bindVideoAndKeyboardEvents() {
+            const video = document.getElementById('hd-video');
+            video.addEventListener('waiting', () => setBuffering(true, 'HD tamponlanıyor...'));
+            video.addEventListener('playing', () => setBuffering(false));
+            video.addEventListener('canplay', () => setBuffering(false));
+            video.addEventListener('volumechange', () => {
+                // Ses açıksa kullanıcının oynatıcı içinden yaptığı ses değişimini UI'a yansıt
+                if (!state.absoluteMute) {
+                    if (video.muted || video.volume === 0) {
+                        state.currentVolume = 0;
+                    } else {
+                        state.currentVolume = Math.round(video.volume * 100);
+                    }
+                    updateMuteUI();
+                    return;
+                }
+
+                // Mutlak Sessiz Mod aktifken oynatıcı içinden ses açma girişimini yakala ve onay sor
+                const wasProgrammatic = isApplyingMute;
+                if (!video.muted || video.volume > 0) {
+                    forceLockVideoAudio(video);
+                    if (
+                        !wasProgrammatic &&
+                        !state.isStreamLoading &&
+                        state.activeId &&
+                        state.engine === 'native' &&
+                        state.modalTab === 'player' &&
+                        !isUnmuteModalOpen() &&
+                        (Date.now() - lastUnmutePromptAt > 900)
+                    ) {
+                        openUnmuteConfirmModal('video');
+                    }
+                }
+            });
+            video.addEventListener('play', () => {
+                if (state.absoluteMute) {
+                    forceLockVideoAudio(video);
+                }
+            });
+            video.addEventListener('timeupdate', () => {
+                if (state.loopA !== null && state.loopB !== null && state.loopB > state.loopA && video.currentTime >= state.loopB) {
+                    video.currentTime = state.loopA;
+                }
+            });
+
+            document.addEventListener('keydown', e => {
+                const tag = document.activeElement?.tagName?.toLowerCase();
+                const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+                const modalOpen = !document.getElementById('video-modal').classList.contains('hidden');
+                const unmuteOpen = isUnmuteModalOpen();
+
+                if (e.key === 'Escape') {
+                    if (unmuteOpen) closeUnmuteConfirmModal();
+                    else if (!document.getElementById('confirm-modal').classList.contains('hidden')) closeConfirmModal();
+                    else if (state.isFullscreen) toggleFullscreen();
+                    else if (modalOpen) closeVideoModal();
+                    return;
+                }
+
+                // Onay penceresi açıkken oynatıcı kısayollarını engelle
+                if (typing || unmuteOpen) return;
+
+                if (e.key === '/' && !modalOpen) {
+                    e.preventDefault();
+                    switchTab('search');
+                    const input = document.getElementById('search-input');
+                    input.focus();
+                    input.select();
+                    return;
+                }
+
+                if (modalOpen && state.modalTab === 'player') {
+                    if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+                    else if (e.key === 'ArrowLeft') { e.preventDefault(); skipSeconds(-10); }
+                    else if (e.key === 'ArrowRight') { e.preventDefault(); skipSeconds(10); }
+                    else if (e.key.toLowerCase() === 'm') { toggleAbsoluteMute(); }
+                    else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+                }
+            });
+        }
+
+        // -----------------------------------------------------------------
+        // 8. HIZLI BAŞLATMA (HER AÇILIŞTA MUTLAK SESSİZ MOD AÇIK)
+        // -----------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'light';
+                const savedFont = Number(localStorage.getItem(STORAGE_FONT_KEY) || 1);
+                setAppTheme(savedTheme);
+                setFontScale([0.92, 1, 1.1].includes(savedFont) ? savedFont : 1);
+            } catch (_) {
+                setAppTheme('light');
+                setFontScale(1);
+            }
+
+            // Güvenlik gereği her ilk açılışta Mutlak Sessiz Mod zorunlu olarak AÇIK başlar
+            state.absoluteMute = true;
+            state.currentVolume = 50;
+            applyMuteState();
+            updateMuteUI();
+            loadSaved();
+            bindVideoAndKeyboardEvents();
+
+            // İlk açılışta hızlı, zengin ve HD bir konuyla 10 video getir
+            const initialTopic = QUICK_DISCOVERY_TOPICS[Math.floor(Math.random() * QUICK_DISCOVERY_TOPICS.length)];
+            document.getElementById('search-input').value = initialTopic;
+            syncClearBtn();
+            searchVideos(1);
+        });
+    </script>
+</body>
+</html>
